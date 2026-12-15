@@ -422,6 +422,11 @@ input[type=range]{accent-color:var(--accent);width:140px}
   <div class="setrow"><span>翻译本章</span><button class="btn ghost" id="btnTransAll" style="padding:8px 14px">翻译本章</button></div>
   <div class="setrow"><span>翻译整本</span><button class="btn ghost" id="btnTransBook" style="padding:8px 14px">翻译整本</button></div>
   <div class="setrow"><span>清除本书译文</span><button class="btn ghost" id="btnClearTrans" style="padding:8px 14px">清除</button></div>
+  <div class="setrow" style="display:block"><span>朗读引擎 <span style="font-size:11px;color:var(--sub)">系统语音，或本地运行的 VOICEVOX 日语引擎</span></span>
+    <div class="seg" id="segTtsEngine" style="margin-top:8px;flex-wrap:wrap"><button data-v="system">系统语音</button><button data-v="voicevox">VOICEVOX</button></div>
+  </div>
+  <div class="setrow" id="vvHostRow" style="display:none"><span>VOICEVOX 地址</span><input type="text" id="vvHost" class="enc" style="max-width:210px" placeholder="http://127.0.0.1:50021"></div>
+  <div class="setrow" id="vvSpkRow" style="display:none"><span>VOICEVOX 说话人 ID</span><input type="number" id="vvSpeaker" min="1" step="1" style="max-width:120px"></div>
   <div class="setrow"><span>朗读语音</span>
     <select id="ttsVoice" class="enc" style="max-width:180px"><option value="">系统默认（日语）</option></select>
   </div>
@@ -609,7 +614,7 @@ const DB={
 };
 
 /* ---------- 状态 ---------- */
-const DEF={fs:18,lh:1.75,theme:'light',font:'mincho',clean:true,furi:'off',ttsRate:1,ttsPitch:1,ttsAuto:'off',ttsVoice:'',ttsLang:'ja-JP',ttsHighlight:'on',transEngine:'auto',posColor:'on'};
+const DEF={fs:18,lh:1.75,theme:'light',font:'mincho',clean:true,furi:'off',ttsRate:1,ttsPitch:1,ttsAuto:'off',ttsVoice:'',ttsLang:'ja-JP',ttsHighlight:'on',transEngine:'auto',posColor:'on',ttsEngine:'system',vvHost:'http://127.0.0.1:50021',vvSpeaker:1};
 let S={books:[],cur:null,settings:{...DEF}};
 let VIEW='shelf';          // shelf | detail | reader
 let CI=0;                  // 当前章索引
@@ -1327,6 +1332,9 @@ const TTS={
   synth:window.speechSynthesis||null,voices:[],utter:null,
   cur:-1,playing:false,paused:false,auto:false,rate:1,pitch:1,voiceURI:'',lang:'ja-JP',
   native:null,           // Capacitor 原生 TTS 插件（Android WebView 里 speechSynthesis 不可靠）
+  engine:'system',       // system | voicevox
+  vvHost:'http://127.0.0.1:50021',vvSpeaker:1,
+  _audio:null,_audioURL:'',_vvDegraded:false,
   _token:0,              // 朗读批次令牌，隔离过期事件
   _evBound:false,
   useNative(){return !!this.native},
@@ -1334,6 +1342,9 @@ const TTS={
     this.auto=S.settings.ttsAuto==='on';this.rate=S.settings.ttsRate||1;
     this.pitch=S.settings.ttsPitch||1;this.voiceURI=S.settings.ttsVoice||'';
     this.lang=S.settings.ttsLang||'ja-JP';
+    this.engine=S.settings.ttsEngine||'system';
+    this.vvHost=S.settings.vvHost||'http://127.0.0.1:50021';
+    this.vvSpeaker=+S.settings.vvSpeaker||1;
     // 原生环境：优先原生 TTS
     try{
       if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.NativeTTS){
@@ -1378,6 +1389,40 @@ const TTS={
     if(this.voiceURI){const v=this.voices.find(x=>x.voiceURI===this.voiceURI);if(v)return v}
     return this.voices.find(v=>this.isJa(v))||null;
   },
+  useVv(){return this.engine==='voicevox'&&!this.useNative()&&!this._vvDegraded},
+  vvBase(){return (this.vvHost||'http://127.0.0.1:50021').replace(/\/+$/,'')},
+  async _speakVv(text){
+    const tok=this._token;
+    try{
+      const host=this.vvBase(),sp=this.vvSpeaker||1;
+      const qr=await fetch(host+'/audio_query?text='+encodeURIComponent(text)+'&speaker='+sp,{method:'POST'});
+      if(!qr.ok)throw new Error('audio_query '+qr.status);
+      const q=await qr.json();
+      q.speedScale=this.rate;
+      q.pitchScale=Math.max(-0.15,Math.min(0.15,(this.pitch-1)*0.1));
+      q.volumeScale=1;
+      const sr=await fetch(host+'/synthesis?speaker='+sp,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)});
+      if(!sr.ok)throw new Error('synthesis '+sr.status);
+      const blob=await sr.blob();
+      if(tok!==this._token)return;
+      this._clearAudio();
+      const url=URL.createObjectURL(blob);this._audioURL=url;
+      const a=new Audio(url);this._audio=a;
+      a.onended=()=>{if(tok!==this._token)return;this._ci++;this._speakNext()};
+      a.onerror=()=>{this._vvFallback(tok)};
+      await a.play();
+    }catch(e){this._vvFallback(tok,e)}
+  },
+  _clearAudio(){
+    if(this._audio){try{this._audio.pause()}catch(_){}this._audio=null}
+    if(this._audioURL){try{URL.revokeObjectURL(this._audioURL)}catch(_){}this._audioURL=''}
+  },
+  _vvFallback(tok){
+    if(tok!==this._token)return;
+    this._vvDegraded=true; // 本批次回退系统 Web 语音，避免对失败的引擎循环重试
+    if(this.synth){this._speakNext()}
+    else{clearSpeaking();this.playing=false;this.paused=false;syncPlayer();toast('VOICEVOX 连接失败，已回退系统语音')}
+  },
   speak(i){
     const c=curChapter();if(!c||!c.paras.length)return;
     // 网页环境没有声音引擎且无原生时给提示
@@ -1389,7 +1434,7 @@ const TTS={
     const text=c.paras[i]||'';
     // 长段落分块（>450字符），避免长文本被 TTS 截断；仍按整段高亮
     const chunks=text.length>450?splitForSpeech(text):[text];
-    this._chunks=chunks;this._ci=0;this._token++;
+    this._chunks=chunks;this._ci=0;this._token++;this._vvDegraded=false;
     this._paraIdx=i;this._curChapter=c;
     selectPara(i,false);markSpeaking(i);syncPlayer();
     this._speakNext();
@@ -1404,6 +1449,7 @@ const TTS={
     }
     const text=chunks[this._ci];
     this.playing=true;this.paused=false;
+    if(this.useVv()){this._speakVv(text);return}
     if(this.useNative()){
       const v=this.voiceURI||'';
       this.native.speak({text,lang:this.lang||'ja-JP',rate:this.rate,pitch:this.pitch,voice:v}).catch(()=>{
@@ -1430,13 +1476,15 @@ const TTS={
   },
   pause(){
     if(!this.playing||this.paused)return;
-    if(this.useNative()){this.native.pause().catch(()=>{})}
+    if(this._audio){try{this._audio.pause()}catch(e){}}
+    else if(this.useNative()){this.native.pause().catch(()=>{})}
     else if(this.synth){try{this.synth.pause()}catch(e){}}
     this.paused=true;syncPlayer();
   },
   resume(){
     if(!this.paused)return;
-    if(this.useNative()){
+    if(this._audio){try{this._audio.play().catch(()=>{})}catch(e){}}
+    else if(this.useNative()){
       // Android 低版本 pause=stop，resume 需从当前 chunk 重读
       if(BuildIsLow&&this._chunks){this.native.stop().catch(()=>{});this.native.speak({text:this._chunks[this._ci]||'',lang:this.lang||'ja-JP',rate:this.rate,pitch:this.pitch,voice:this.voiceURI||''}).catch(()=>{})}
       else this.native.resume().catch(()=>{});
@@ -1447,6 +1495,7 @@ const TTS={
   stopCurrent(){
     if(this.useNative()){this.native.stop().catch(()=>{})}
     else if(this.synth){try{this.synth.cancel()}catch(e){}}
+    this._clearAudio();
     clearSpeaking();this.utter=null;this.playing=false;this.paused=false;
     this._token++;
   },
@@ -1574,6 +1623,11 @@ function syncSettingsUI(){
   syncSeg('segTheme',S.settings.theme);syncSeg('segFont',S.settings.font);syncSeg('segFuri',S.settings.furi);syncSeg('segAuto',S.settings.ttsAuto||'off');
   syncSeg('segTrans',S.settings.transEngine||'auto');syncSeg('segHL',S.settings.ttsHighlight||'on');syncSeg('segPos',S.settings.posColor||'on');
   $('ttsRate').value=S.settings.ttsRate||1;$('ttsPitch').value=S.settings.ttsPitch||1;
+  syncSeg('segTtsEngine',S.settings.ttsEngine||'system');
+  $('vvHost').value=S.settings.vvHost||'http://127.0.0.1:50021';
+  $('vvSpeaker').value=S.settings.vvSpeaker||1;
+  const vvOn=(S.settings.ttsEngine||'system')==='voicevox';
+  $('vvHostRow').style.display=vvOn?'':'none';$('vvSpkRow').style.display=vvOn?'':'none';
   if(TTS.synth){TTS.loadVoices();$('ttsVoice').value=S.settings.ttsVoice||''}
   updateFuriBtn();
 }
@@ -1604,6 +1658,9 @@ function saveSettings(){DB.set('settings',S.settings)}
 $('ttsVoice').addEventListener('change',e=>{TTS.voiceURI=e.target.value;S.settings.ttsVoice=e.target.value;saveSettings();if(TTS.playing)TTS.speak(TTS.cur)});
 $('ttsRate').addEventListener('input',e=>{TTS.rate=+e.target.value;S.settings.ttsRate=TTS.rate;saveSettings();$('playRate').value=TTS.rate});
 $('ttsPitch').addEventListener('input',e=>{TTS.pitch=+e.target.value;S.settings.ttsPitch=TTS.pitch;saveSettings()});
+$('segTtsEngine').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.settings.ttsEngine=b.dataset.v;TTS.engine=b.dataset.v;TTS._vvDegraded=false;saveSettings();syncSeg('segTtsEngine',b.dataset.v);const vvOn=b.dataset.v==='voicevox';$('vvHostRow').style.display=vvOn?'':'none';$('vvSpkRow').style.display=vvOn?'':'none';if(TTS.playing)TTS.speak(TTS.cur)});
+$('vvHost').addEventListener('change',e=>{S.settings.vvHost=e.target.value.trim();TTS.vvHost=S.settings.vvHost;saveSettings()});
+$('vvSpeaker').addEventListener('change',e=>{S.settings.vvSpeaker=+e.target.value||1;TTS.vvSpeaker=S.settings.vvSpeaker;saveSettings()});
 $('btnTransAll').addEventListener('click',()=>translateScope('chapter'));
 $('btnTransBook').addEventListener('click',()=>translateScope('book'));
 $('btnClearTrans').addEventListener('click',async()=>{

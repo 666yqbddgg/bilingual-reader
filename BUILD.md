@@ -86,7 +86,7 @@ cd electron && python3 make_icon.py
 ## 三、技术要点
 
 - **词典加载**：Kuromoji 词典以 `.dat.gzx` 存放（规避 Android aapt 自动解压 `.gz` 的坑），前端 XHR 把 `.dat.gz` 请求改写为 `.dat.gzx`，拿到 gzip 字节后自行解压。服务器**不能**设置 `Content-Encoding: gzip`，否则二次解压失败——`serve.js` 和 `main.js` 都已正确处理。
-- **朗读 TTS**：浏览器/桌面版用系统 `speechSynthesis`（需系统有日语语音包）；APK 版用原生 `TextToSpeech`（Java 插件，在 Android 工程内，不在此源码包）。
+- **朗读 TTS**：浏览器/桌面版默认用系统 `speechSynthesis`（需系统有日语语音包），可选接本地 VOICEVOX 引擎（`127.0.0.1:50021`，设置里切引擎）；APK 版用原生 `TextToSpeech`（Java 插件，在 Android 工程内，不在此源码包）。VOICEVOX 为第三方软件，安装包不随本仓库分发。
 - **翻译**：Google / Microsoft / MyMemory 多引擎自动降级，结果缓存到浏览器 IndexedDB，不上传服务器。
 - **拆句**：Kuromoji 形态素分析按词边界分「文节」，不在词中间切，并按词性着色。
 
