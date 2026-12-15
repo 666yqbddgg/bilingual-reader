@@ -4,7 +4,7 @@
   "description": "点读翻译 - 日文小说阅读器",
   "main": "main.js",
   "author": { "name": "阴晴不定大哥哥", "email": "yinqing@example.com" },
-  "homepage": "https://github.com/",
+  "homepage": "https://github.com/666yqbddgg/bilingual-reader",
   "copyright": "Copyright © 2026 阴晴不定大哥哥",
   "scripts": {
     "build:win": "electron-builder --win --x64 --publish never",
