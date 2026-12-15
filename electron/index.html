@@ -1,0 +1,2302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#4a76b8">
+<title>日文小说 · 点读翻译</title>
+<style>
+/* 振り仮名字体 */
+@font-face{font-family:'FurifontSans';src:url('fonts/FurifontSansVF.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'FurifontSansRomaji';src:url('fonts/FurifontSansRomajiVF.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:'FurifontSerif';src:url('fonts/FurifontSerifVF.woff2') format('woff2');font-weight:100 900;font-style:normal;font-display:swap}
+:root{
+  /* 二次元淡蓝玻璃风 */
+  --bg:#eaf2fb; --bg2:#dbe9f8; --fg:#2b3a52; --sub:#8497b0; --card:rgba(255,255,255,.62); --accent:#4a76b8;
+  --accent2:#7aa7e0; --glass:rgba(255,255,255,.55); --glass-brd:rgba(255,255,255,.85);
+  --border:rgba(138,170,208,.32); --mark:#fff3cf; --weak:#e0a458; --shadow:0 6px 22px rgba(74,118,184,.12);
+  --fs:18px; --lh:1.75; --safe-b:env(safe-area-inset-bottom,0px);
+  --pos-noun:#1b8a3a; --pos-verb:#1f5fa8; --pos-adj:#c25a00; --pos-adv:#7b3fa1;
+  --pos-particle:#c0392b; --pos-aux:#b0185b; --pos-conj:#0b7285; --pos-interj:#9a6b00; --pos-adnom:#4a6b8a; --pos-other:#8394a8;
+}
+:root[data-theme="sepia"]{--bg:#f3ecdd;--bg2:#e9dfc8;--fg:#4b4436;--sub:#9b8d72;--card:rgba(255,251,240,.66);--accent:#a8763c;--accent2:#c99b62;--glass:rgba(255,251,240,.6);--glass-brd:rgba(255,252,244,.85);--border:rgba(180,158,115,.34);--mark:#f7e8b8;--weak:#e6a457;--shadow:0 6px 22px rgba(120,95,55,.12);--pos-noun:#2e7d32;--pos-verb:#1565c0;--pos-adj:#e65100;--pos-adv:#6a1b9a;--pos-particle:#c62828;--pos-aux:#ad1457;--pos-conj:#00838f;--pos-interj:#8d6e00;--pos-adnom:#455a80;--pos-other:#9a8a6f}
+:root[data-theme="dark"]{--bg:#151d2e;--bg2:#1c2740;--fg:#e6edf7;--sub:#8b9bb4;--card:rgba(38,50,72,.62);--accent:#7fa9e8;--accent2:#a3c2f0;--glass:rgba(40,53,78,.6);--glass-brd:rgba(120,150,200,.22);--border:rgba(130,160,205,.22);--mark:#4a4021;--weak:#e6a457;--shadow:0 6px 22px rgba(0,0,0,.35);--pos-noun:#66bb6a;--pos-verb:#64b5f6;--pos-adj:#ffb74d;--pos-adv:#ba68c8;--pos-particle:#ef6a5f;--pos-aux:#f06292;--pos-conj:#4dd0e1;--pos-interj:#fff176;--pos-adnom:#90a4ae;--pos-other:#8b9bb4}
+:root[data-font="mincho"]{--fontjp:"Hiragino Mincho ProN","Yu Mincho","Songti SC","SimSun",serif}
+:root[data-font="sans"]{--fontjp:-apple-system,"Hiragino Sans","Yu Gothic","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{margin:0;padding:0}
+body{margin:0;padding:0;color:var(--fg);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.5;
+  background:linear-gradient(165deg,var(--bg2) 0%,var(--bg) 46%,var(--bg2) 100%);background-attachment:fixed;min-height:100vh}
+/* 背景柔光装饰（淡蓝渐变球 + 网格点缀，二次元通透感） */
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(closest-side at 12% 8%,rgba(160,200,245,.5),transparent 100%),
+    radial-gradient(closest-side at 92% 22%,rgba(190,214,248,.55),transparent 100%),
+    radial-gradient(closest-side at 78% 88%,rgba(168,198,240,.4),transparent 100%),
+    radial-gradient(closest-side at 8% 72%,rgba(205,222,248,.5),transparent 100%);
+}
+body::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+  background-image:radial-gradient(rgba(122,167,224,.28) 1px,transparent 1px);background-size:26px 26px;
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 60%);mask-image:linear-gradient(180deg,#000,transparent 60%)}
+.wrap{max-width:820px;margin:0 auto}
+
+/* 顶部导航（玻璃拟态） */
+header{position:sticky;top:0;z-index:20;background:var(--glass);border-bottom:1px solid var(--glass-brd);padding:calc(env(safe-area-inset-top,0px) + 9px) 12px 9px;display:flex;align-items:center;gap:8px;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 2px 14px rgba(74,118,184,.08)}
+header .back{border:none;background:rgba(122,167,224,.16);color:var(--accent);font-size:24px;width:32px;height:32px;border-radius:50%;line-height:1;cursor:pointer;display:none;flex-shrink:0;padding:0;display:none;align-items:center;justify-content:center}
+header .back.show{display:flex}
+header .logo{font-weight:800;font-size:17px;color:var(--accent);white-space:nowrap;letter-spacing:.5px;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+header .status{flex:1;font-size:12px;color:var(--sub);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:4px;padding:4px 8px;border-radius:8px;background:rgba(138,170,208,.12)}
+.iconbtn{border:1px solid var(--glass-brd);background:var(--glass);border-radius:12px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:17px;color:var(--accent);cursor:pointer;flex-shrink:0;box-shadow:var(--shadow);backdrop-filter:blur(8px);transition:transform .12s,background .15s}
+.iconbtn:active{transform:scale(.9);background:rgba(122,167,224,.25)}
+.furi-toggle{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700}
+.furi-toggle.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+/* 正文字号 A− / A+：阅读页顶栏随手指调，不改 UI 框架 */
+.fsctl{display:none;align-items:center;flex-shrink:0;background:var(--glass);border:1px solid var(--glass-brd);border-radius:11px;overflow:hidden;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
+.fsctl button{border:none;background:transparent;color:var(--accent);font-size:12px;font-weight:700;height:36px;min-width:33px;padding:0 5px;cursor:pointer}
+.fsctl button:active{background:rgba(122,167,224,.25)}
+.fsctl button:disabled{opacity:.35;cursor:default}
+.fsctl span{font-size:11px;color:var(--sub);min-width:20px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* 界面切换 */
+.view{display:none}
+.view.active{display:block}
+
+/* 书架页 */
+#shelfView{padding-bottom:calc(76px + var(--safe-b))}
+#importer{margin-top:14px;background:var(--glass);border:1px solid var(--glass-brd);border-radius:20px;padding:18px;box-shadow:var(--shadow);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3)}
+#importer h2{margin:0 0 4px;font-size:17px;color:var(--accent);display:flex;align-items:center;gap:7px}
+#importer h2::before{content:'✿';font-size:15px;color:var(--accent2)}
+#importer p.tip{margin:0 0 14px;font-size:12.5px;color:var(--sub);line-height:1.65}
+.importbtns{display:flex;gap:10px;margin-bottom:12px}
+.importbtns .btn{flex:1;flex-direction:column;padding:16px 8px;font-size:14px;border-radius:15px}
+.importbtns .btn .ic{font-size:26px;margin-bottom:5px}
+/* 修复：两个原生 file input 之前漏隐藏（它们在 .importbtns 外面），这里显式隐藏 */
+#dirInput,#fileInput{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:transform .12s,box-shadow .15s}
+.btn.primary{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 5px 14px rgba(74,118,184,.3)}
+.btn.ghost{background:rgba(255,255,255,.45);color:var(--accent);border:1px solid var(--border)}
+:root[data-theme="dark"] .btn.ghost{background:rgba(80,105,150,.22)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn:disabled{opacity:.55}
+.btn:hover:not(:disabled){box-shadow:0 7px 20px rgba(74,118,184,.36)}
+.shelf-h{margin:20px 2px 10px;font-size:14px;font-weight:700;color:var(--accent);display:flex;justify-content:space-between;align-items:center;padding-left:2px;border-left:3px solid var(--accent2)}
+.bookcard{display:flex;align-items:center;gap:13px;padding:13px;border:1px solid var(--glass-brd);border-radius:17px;margin-bottom:11px;background:var(--glass);box-shadow:var(--shadow);cursor:pointer;backdrop-filter:blur(12px);transition:transform .14s,box-shadow .15s}
+.bookcard:hover{box-shadow:0 10px 26px rgba(74,118,184,.2)}
+.bookcard:active{transform:scale(.98)}
+.cover{width:64px;height:88px;border-radius:11px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--fontjp,"Hiragino Mincho ProN",serif);font-size:13px;font-weight:700;text-align:center;line-height:1.35;padding:7px;word-break:break-all;overflow:hidden;background:linear-gradient(155deg,#8fb6e6,#5b86c4 60%,#476ea8);box-shadow:0 4px 12px rgba(74,118,184,.32),inset 0 0 0 1px rgba(255,255,255,.35)}
+.binfo{flex:1;min-width:0}
+.bname{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
+.bmeta{font-size:12px;color:var(--sub);margin-top:5px;line-height:1.5}
+.bprog{margin-top:8px;height:6px;background:rgba(138,170,208,.25);border-radius:6px;overflow:hidden;max-width:190px}
+.bprog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:6px;box-shadow:0 0 6px rgba(122,167,224,.5)}
+.bdel{border:none;background:rgba(138,170,208,.14);color:var(--sub);font-size:13px;cursor:pointer;padding:6px;width:26px;height:26px;border-radius:50%;align-self:flex-start;display:flex;align-items:center;justify-content:center}
+.bdel:hover{background:rgba(220,120,140,.2);color:#d0657a}
+.warn{color:var(--weak);font-size:12px;margin-top:8px}
+.empty-shelf{color:var(--sub);font-size:12.5px;padding:22px 16px;text-align:center;border:1.5px dashed var(--border);border-radius:14px;background:rgba(255,255,255,.25)}
+
+/* 详情页（仿图一 · 二次元玻璃） */
+#detailView{padding-bottom:calc(76px + var(--safe-b))}
+.dhero{padding:22px 16px;display:flex;gap:16px;position:relative;overflow:hidden;border-radius:0 0 26px 26px;background:linear-gradient(155deg,rgba(122,167,224,.28),rgba(160,196,238,.12) 55%,transparent);border-bottom:1px solid var(--glass-brd)}
+.dhero .cover{width:120px;height:162px;font-size:20px;border-radius:14px;z-index:1}
+.dmeta{flex:1;min-width:0;padding-top:6px;z-index:1}
+.dtitle{font-family:var(--fontjp,"Hiragino Mincho ProN",serif);font-size:20px;font-weight:800;line-height:1.35;margin:0 0 12px;color:var(--fg);text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.drow{font-size:13px;color:var(--sub);margin:5px 0}
+.drow b{color:var(--fg);font-weight:600}
+/* 详情页吉祥物： hero 右侧半透明立绘 */
+.dhero .dwaifu{position:absolute;right:-6px;bottom:-14px;height:170px;width:auto;opacity:.5;pointer-events:none;filter:drop-shadow(-4px 4px 12px rgba(74,118,184,.25));z-index:0;-webkit-mask-image:linear-gradient(180deg,#000 70%,transparent);mask-image:linear-gradient(180deg,#000,transparent)}
+.dtags{display:flex;gap:8px;flex-wrap:wrap;padding:12px 16px 6px}
+.dtag{font-size:12px;color:var(--accent);border:1px solid var(--border);border-radius:20px;padding:5px 13px;background:var(--glass);backdrop-filter:blur(6px)}
+.dacts{display:flex;gap:9px;padding:14px 16px}
+.dacts .btn{flex:1;padding:13px 6px;font-size:14px;border-radius:13px}
+.dtabs{display:flex;border-bottom:2px solid var(--border);margin:2px 16px 0}
+.dtab{flex:1;text-align:center;padding:11px 0;font-size:14px;color:var(--sub);font-weight:600;position:relative;cursor:pointer}
+.dtab.on{color:var(--accent)}
+.dtab.on::after{content:'';position:absolute;left:22%;right:22%;bottom:-2px;height:2px;background:var(--accent);border-radius:2px}
+.dintro{padding:14px 18px;font-size:13px;color:var(--sub);line-height:1.8;display:none}
+.dintro.show{display:block}
+.chgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;padding:14px 16px}
+.chip2{border:1px solid var(--glass-brd);background:var(--glass);border-radius:12px;padding:12px 4px;text-align:center;font-size:13px;cursor:pointer;font-family:var(--fontjp);min-height:46px;display:flex;align-items:center;justify-content:center;word-break:break-all;box-shadow:var(--shadow);backdrop-filter:blur(6px)}
+.chip2:active{background:var(--mark);transform:scale(.95)}
+.chip2.read{border-color:var(--accent2);color:var(--accent);font-weight:700;background:rgba(122,167,224,.18)}
+.chip2 .ck{font-size:10px;display:block;color:var(--weak);font-family:-apple-system,sans-serif}
+
+/* 阅读页 */
+#readerView{padding-bottom:calc(80px + var(--safe-b))}
+.chbar{display:flex;align-items:center;gap:8px;margin:12px auto 4px;padding:0 4px;max-width:820px}
+.chbar .cbt{flex:1;text-align:center;font-family:var(--fontjp);font-size:14px;font-weight:600;color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chbar .cbt small{display:block;font-family:-apple-system,sans-serif;font-size:11px;color:var(--sub);font-weight:400}
+.chbar button{border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:9px;padding:7px 11px;font-size:12.5px;cursor:pointer;flex-shrink:0}
+.chbar button:disabled{opacity:.4}
+.chbar button:active{transform:scale(.95)}
+#reader{padding:0 12px}
+.para{position:relative;background:var(--glass);border:1px solid var(--glass-brd);border-radius:16px;padding:15px 16px;margin-bottom:11px;box-shadow:var(--shadow);cursor:pointer;line-height:var(--lh);backdrop-filter:blur(10px);transition:border-color .18s,box-shadow .18s}
+.para .jp{font-family:var(--fontjp,"Hiragino Sans","Yu Gothic","PingFang SC",sans-serif);font-size:var(--fs);white-space:pre-wrap;word-break:break-word;transition:opacity .1s}
+.para .jp.furi{font-feature-settings:"liga" 1,"calt" 1;line-height:max(1.8,var(--lh))}
+.para .jp.furi-sans{font-family:'FurifontSans',var(--fontjp)}
+.para .jp.furi-sansromaji{font-family:'FurifontSansRomaji',var(--fontjp)}
+.para .jp.furi-serif{font-family:'FurifontSerif',var(--fontjp)}
+.para .idx{position:absolute;top:12px;right:12px;font-size:11px;color:var(--sub);opacity:.85}
+.para .idx .tflag{color:var(--accent);font-weight:700}
+/* 长按覆盖译文 */
+.para .jp.overlay{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif!important;font-feature-settings:normal!important;color:var(--accent);line-height:var(--lh)!important}
+.para .jp.overlay.waiting{color:var(--sub);font-style:italic}
+.para .zhint{display:none;font-size:10.5px;color:var(--accent);margin-top:7px;opacity:.85}
+.para.holding .zhint{display:block}
+/* 手势状态 */
+.para{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+.para.selected{border-color:var(--accent);box-shadow:0 0 0 2px rgba(74,118,184,.2),var(--shadow);background:rgba(122,167,224,.12)}
+.para.selected .jp:not(.overlay){color:var(--accent);background:rgba(122,167,224,.16);border-radius:6px;padding:1px 4px;margin:-1px -4px}
+.para.speaking{border-left:3px solid var(--accent);padding-left:13px;background:rgba(122,167,224,.1)}
+.para.speaking .idx::after{content:' 🔊';animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.para.marked{background:var(--mark);border-color:#e0b84a}
+.para.bookmarked{border-left:3px solid var(--weak)}
+.chEnd{text-align:center;padding:22px 14px;color:var(--sub);font-size:12.5px;position:relative}
+.chEnd .endWaifu{width:96px;height:auto;opacity:.85;margin:0 auto 4px;display:block;filter:drop-shadow(0 4px 10px rgba(74,118,184,.22))}
+.chEnd .endCard{background:var(--glass);border:1px solid var(--glass-brd);border-radius:18px;padding:16px;box-shadow:var(--shadow);backdrop-filter:blur(10px);max-width:520px;margin:0 auto}
+.chEnd button{border:1px solid var(--accent2);background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;border-radius:13px;padding:12px 26px;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px;box-shadow:0 5px 14px rgba(74,118,184,.28)}
+.chEnd button:active{transform:scale(.96)}
+.chEnd button:disabled{opacity:.4;border-color:var(--border);color:var(--sub);box-shadow:none}
+
+/* 播放条 */
+#player{position:fixed;left:0;right:0;bottom:calc(70px + var(--safe-b));z-index:25;max-width:820px;margin:0 auto;background:var(--glass);border:1px solid var(--glass-brd);border-bottom:none;border-radius:18px 18px 0 0;padding:9px 12px 11px;box-shadow:0 -6px 22px rgba(74,118,184,.18);backdrop-filter:blur(16px);transform:translateY(140%);transition:transform .25s ease;display:none}
+#player.show{display:block}
+#player.show.slide{transform:none}
+.pinfo{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-bottom:6px;padding:0 2px}
+.pinfo b{color:var(--accent)}
+.pctrl{display:flex;align-items:center;gap:8px}
+.pctrl button{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:10px;min-width:46px;height:42px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pctrl button.main{background:var(--accent);color:#fff;border-color:var(--accent);font-size:20px;flex:1}
+.pctrl button:active{transform:scale(.95)}
+.pctrl select{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:9px;height:42px;padding:0 6px;font-size:13px}
+
+/* 手势提示 */
+.ghint{margin:10px 12px 0;padding:10px 13px;background:var(--glass);border:1px solid var(--glass-brd);border-radius:14px;font-size:12.5px;color:var(--sub);line-height:1.7;box-shadow:var(--shadow);backdrop-filter:blur(10px)}
+.ghint b{color:var(--accent)}
+.ghint .gc{border:none;background:rgba(138,170,208,.16);color:var(--sub);font-size:14px;cursor:pointer;float:right;line-height:1;width:22px;height:22px;border-radius:50%;margin:-2px -2px 0 8px;display:flex;align-items:center;justify-content:center}
+
+/* 底部工具栏（玻璃胶囊 + 选中态） */
+footer{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--glass);border-top:1px solid var(--glass-brd);padding:8px 12px calc(8px + var(--safe-b));display:flex;gap:6px;max-width:820px;margin:0 auto;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 -3px 18px rgba(74,118,184,.1)}
+footer .iconbtn{flex:1;width:auto;height:50px;flex-direction:column;gap:2px;font-size:17px;border:none;background:transparent;border-radius:14px;color:var(--sub);box-shadow:none;transition:background .18s,color .18s,transform .12s}
+footer .iconbtn span.t{font-size:10px;color:var(--sub)}
+footer .iconbtn.active{background:linear-gradient(135deg,rgba(122,167,224,.3),rgba(122,167,224,.16));color:var(--accent)}
+footer .iconbtn.active span.t{color:var(--accent);font-weight:700}
+footer .iconbtn:active{transform:scale(.94)}
+
+/* 抽屉（玻璃拟态） */
+.sheet-mask{position:fixed;inset:0;background:rgba(30,50,85,.38);backdrop-filter:blur(3px);z-index:40;display:none}
+.sheet-mask.show{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;background:linear-gradient(160deg,var(--glass),var(--card));border:1px solid var(--glass-brd);border-bottom:none;border-radius:24px 24px 0 0;padding:18px 18px calc(24px + var(--safe-b));transform:translateY(110%);transition:transform .28s cubic-bezier(.22,1,.36,1);max-height:82vh;overflow-y:auto;backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 -8px 32px rgba(74,118,184,.2)}
+.sheet.show{transform:none}
+.sheet h3{margin:0 0 14px;font-size:16px;display:flex;justify-content:space-between;align-items:center;color:var(--accent)}
+.sheet .close{border:none;background:rgba(138,170,208,.16);font-size:16px;color:var(--sub);cursor:pointer;line-height:1;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+.setrow:last-child{border:none}
+.setrow>span{font-size:14px}
+.seg{display:flex;border:1px solid var(--border);border-radius:11px;overflow:hidden;background:rgba(138,170,208,.1)}
+.seg button{border:none;background:transparent;color:var(--sub);padding:7px 10px;font-size:12px;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--accent2),var(--accent));color:#fff;box-shadow:0 2px 8px rgba(74,118,184,.3)}
+input[type=range]{accent-color:var(--accent);width:140px}
+.sheet .note{font-size:12px;color:var(--sub);line-height:1.7;margin-top:12px}
+.danger{color:#d0657a!important}
+
+/* 浮动工具菜单 */
+#paraMenu{position:fixed;z-index:32;display:none;background:var(--glass);border:1px solid var(--glass-brd);border-radius:15px;padding:7px;box-shadow:0 10px 34px rgba(50,90,150,.28);gap:2px;max-width:calc(100vw - 16px);backdrop-filter:blur(18px)}
+#paraMenu.show{display:flex}
+#paraMenu button{border:none;background:transparent;color:var(--fg);border-radius:9px;padding:7px 8px;min-width:50px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;white-space:nowrap}
+#paraMenu button .mi{font-size:18px;line-height:1}
+#paraMenu button:active{background:var(--bg);transform:scale(.95)}
+#paraMenu button.on{color:var(--accent);background:var(--mark)}
+
+/* 拆分面板 */
+.splitPanel{display:none;margin-top:10px;padding:10px 11px;border:1px solid var(--glass-brd);border-radius:14px;background:var(--glass);backdrop-filter:blur(10px)}
+.splitPanel.show{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+.spHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.spHead .spTitle{font-size:12px;font-weight:700;color:var(--accent)}
+.spHead .spBtns{display:flex;gap:5px}
+.spHead button{border:1px solid var(--border);background:rgba(255,255,255,.5);color:var(--accent);border-radius:8px;padding:4px 8px;font-size:11px;cursor:pointer}
+.spHead button:disabled{opacity:.5}
+/* 紧凑排布：片段间距收小，视觉像点读卡片但译文仍覆盖原文 */
+.spFlow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:3px 2px;line-height:1}
+.chip2s{position:relative;display:inline-grid;align-items:center;grid-template-areas:'stack';border:1px solid var(--glass-brd);background:rgba(255,255,255,.6);border-radius:9px;padding:3px 7px;cursor:pointer;max-width:100%;box-shadow:0 1px 5px rgba(74,118,184,.1)}
+:root[data-theme="dark"] .chip2s{background:rgba(50,65,95,.5)}
+.chip2s .seg{grid-area:stack;font-family:var(--fontjp);font-size:calc(var(--fs) - 5px);line-height:1.3}
+.chip2s .seg.furi{font-feature-settings:"liga" 1,"calt" 1;line-height:max(1.8,var(--lh))}
+.chip2s .seg.furi-sans{font-family:'FurifontSans',var(--fontjp)}
+.chip2s .seg.furi-sansromaji{font-family:'FurifontSansRomaji',var(--fontjp)}
+.chip2s .seg.furi-serif{font-family:'FurifontSerif',var(--fontjp)}
+.chip2s.main{background:#fff3cd;border-color:#f0c84a}
+:root[data-theme="dark"] .chip2s.main{background:#5a4a1c;border-color:#8a7330}
+/* 译文覆盖原文：日文隐藏占位、中文叠在同一格显示 */
+.chip2s .ct{grid-area:stack;display:none;font-size:calc(var(--fs) - 5px);color:var(--accent);line-height:1.3;max-width:170px;font-weight:600;text-align:center}
+.chip2s.tr .seg{visibility:hidden}
+.chip2s.tr .ct{display:block}
+.chip2s .ct.waiting{font-style:italic;font-weight:400}
+/* 词性着色：底色淡染 + 下划线，保留文字可读 */
+.posw{border-radius:3px;padding:0 1px;transition:background .15s}
+.pos-noun{color:var(--pos-noun);box-shadow:inset 0 -2px 0 var(--pos-noun)}
+.pos-verb{color:var(--pos-verb);box-shadow:inset 0 -2px 0 var(--pos-verb)}
+.pos-adj{color:var(--pos-adj);box-shadow:inset 0 -2px 0 var(--pos-adj)}
+.pos-adv{color:var(--pos-adv);box-shadow:inset 0 -2px 0 var(--pos-adv)}
+.pos-particle{color:var(--pos-particle);box-shadow:inset 0 -2px 0 var(--pos-particle)}
+.pos-aux{color:var(--pos-aux);box-shadow:inset 0 -2px 0 var(--pos-aux)}
+.pos-conj{color:var(--pos-conj);box-shadow:inset 0 -2px 0 var(--pos-conj)}
+.pos-interj{color:var(--pos-interj);box-shadow:inset 0 -2px 0 var(--pos-interj)}
+.pos-adnom{color:var(--pos-adnom);box-shadow:inset 0 -2px 0 var(--pos-adnom)}
+.pos-other{color:var(--pos-other)}
+.chip2s.main .posw{box-shadow:none}
+.posLegend{display:flex;flex-wrap:wrap;gap:5px 10px;margin-top:8px;font-size:10.5px;color:var(--sub)}
+.posLegend .lg{display:inline-flex;align-items:center;gap:3px}
+.posLegend .dot{width:8px;height:8px;border-radius:2px;display:inline-block}
+.spTip{font-size:11px;color:var(--sub);margin-top:9px;line-height:1.5}
+.bmList{margin-top:8px}
+.bmItem{padding:9px 10px;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:13px;cursor:pointer;background:var(--bg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bmItem:active{background:var(--mark)}
+.bmItem .bmNo{color:var(--accent);font-weight:600;margin-right:6px}
+.bmEmpty{font-size:12px;color:var(--sub)}
+
+/* 插件中心 */
+.plug-item{border:1px solid var(--border);border-radius:12px;padding:11px 12px;margin-bottom:9px;background:var(--bg)}
+.plug-item.off{opacity:.62}
+.plug-top{display:flex;align-items:center;gap:9px}
+.plug-ico{font-size:20px;flex-shrink:0}
+.plug-meta{flex:1;min-width:0}
+.plug-name{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.plug-badge{font-size:10px;color:var(--accent);border:1px solid var(--accent);border-radius:5px;padding:0 4px;margin-left:5px}
+.plug-desc{font-size:11.5px;color:var(--sub);margin-top:2px;line-height:1.4}
+.plug-btns{display:flex;gap:5px;flex-shrink:0}
+.plug-btns button{border:1px solid var(--border);background:var(--card);color:var(--sub);border-radius:8px;padding:5px 8px;font-size:11.5px;cursor:pointer}
+.plug-btns button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.plug-btns button:active{transform:scale(.95)}
+.plug-code{width:100%;height:150px;margin-top:9px;border:1px solid var(--border);border-radius:8px;background:#1e1e1e;color:#d4d4d4;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;line-height:1.5;padding:9px;resize:vertical}
+.plug-actions{display:flex;gap:8px;margin-top:10px}
+.plug-actions .btn{flex:1}
+.plug-doc{font-size:11.5px;color:var(--sub);line-height:1.75;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:11px 12px;margin-bottom:12px}
+.plug-doc code{background:var(--card);color:var(--accent);border-radius:4px;padding:1px 5px;font-family:ui-monospace,monospace}
+.plug-err{color:var(--weak);font-size:11px;margin-top:5px;word-break:break-all}
+.plug-btns button.upd{font-size:13px;line-height:1}
+/* 使用说明 */
+.help-sec{margin-bottom:18px}
+.help-sec h4{font-size:14px;margin:0 0 8px;color:var(--accent);display:flex;align-items:center;gap:7px}
+.help-sec p,.help-sec li{font-size:12.5px;color:var(--fg);line-height:1.75;margin:5px 0}
+.help-sec ul{margin:4px 0;padding-left:20px}
+.help-sec .kbd{background:var(--card);border:1px solid var(--border);border-bottom-width:2px;border-radius:6px;padding:1px 7px;font-size:11.5px;color:var(--accent)}
+.help-sec .box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:8px}
+.help-sec code{background:var(--card);color:var(--accent);border-radius:4px;padding:1px 4px;font-family:ui-monospace,monospace;font-size:11.5px;word-break:break-all}
+.help-sec pre{background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:10px;font-size:11px;line-height:1.5;overflow-x:auto;margin:8px 0}
+/* 章节规则选择 */
+.rule-item{display:flex;align-items:center;gap:8px;padding:11px 12px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;background:var(--bg);cursor:pointer}
+.rule-item:active{transform:scale(.99)}
+.rule-item.on{border-color:var(--accent);background:var(--mark)}
+.rule-item .rn{flex:1;font-size:13.5px;font-weight:600}
+.rule-item .rc{font-size:12px;color:var(--sub)}
+.rule-item .rok{color:var(--accent);font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(88px + var(--safe-b));transform:translateX(-50%) translateY(10px);background:rgba(30,30,30,.92);color:#fff;padding:9px 16px;border-radius:20px;font-size:13px;z-index:60;opacity:0;transition:.2s;pointer-events:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <button class="back" id="btnBack" title="返回">‹</button>
+  <div class="logo" id="logo">点读翻译</div>
+  <div class="status" id="status">尚未导入小说</div>
+  <div class="fsctl" id="fsCtl" title="正文字号">
+    <button id="fsMinus" title="字变小">A−</button><span id="fsVal">18</span><button id="fsPlus" title="字变大">A+</button>
+  </div>
+  <button class="iconbtn furi-toggle" id="btnFuri" title="假名注音">あ</button>
+  <button class="iconbtn" id="btnSearch" title="搜索">🔍</button>
+  <button class="iconbtn" id="btnSettings" title="设置">⚙</button>
+</header>
+
+<!-- 书架页 -->
+<div class="view active" id="shelfView">
+  <div class="wrap">
+    <div id="searchbar" style="display:none;margin:8px 0;gap:8px">
+      <input id="searchInput" placeholder="输入文字，定位到相关段落…" style="flex:1;border:1px solid var(--border);background:var(--card);color:var(--fg);border-radius:10px;padding:10px 12px;font-size:14px">
+      <button class="iconbtn" id="searchClose">✕</button>
+    </div>
+    <div id="gestureHint" class="ghint">
+      <button class="gc" id="hintClose">✕</button>
+      <b>手势：</b>轻点 = 选中（字变红）+ 工具菜单（拆分/高亮/书签）· 双击 = 朗读日文 · <b>长按 = 中文覆盖原文，松手恢复</b>
+    </div>
+    <div id="importer">
+      <h2>导入日文小说</h2>
+      <p class="tip">扫描整个文件夹（含子目录）或一次选中多个 TXT，每本自动成为一本书并按章节切分。只需日文版，中文由在线翻译按需生成。数据只存在你自己手机里。</p>
+      <div class="importbtns">
+        <button class="btn primary" id="btnFolder"><span class="ic">📁</span>扫描文件夹</button>
+        <button class="btn ghost" id="btnFiles"><span class="ic">📄</span>选多个 TXT</button>
+      </div>
+      <input type="file" id="dirInput" webkitdirectory directory multiple>
+      <input type="file" id="fileInput" multiple accept=".txt,text/plain">
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin-bottom:4px">
+        <input type="checkbox" id="cleanNoise" checked style="width:17px;height:17px;accent-color:var(--accent)"> 自动清理网址、统计行等网页杂质
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);margin-bottom:4px">
+        <input type="checkbox" id="splitChapter" checked style="width:17px;height:17px;accent-color:var(--accent)"> 自动识别章节（第N章/第N話/序章…），一章一章加载更流畅
+      </label>
+      <div class="warn" id="importWarn"></div>
+      <div id="plugShelf" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+      <div class="shelf-h"><span>我的书架</span><span id="shelfCount" style="font-weight:400"></span></div>
+      <div id="shelf"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 详情页 -->
+<div class="view" id="detailView">
+  <div id="detailBody"></div>
+</div>
+
+<!-- 阅读页 -->
+<div class="view" id="readerView">
+  <div class="chbar" id="chbar">
+    <button id="chPrev">‹ 上一章</button>
+    <div class="cbt" id="chTitle">—<small id="chSub"></small></div>
+    <button id="chNext">下一章 ›</button>
+  </div>
+  <div id="reader"></div>
+  <div class="chEnd" id="chEnd">
+    <div class="endCard">
+      <img class="endWaifu" src="assets/maid_q.webp" alt="">
+      <div id="chEndHint">— 本章完 —</div>
+      <button id="chNextBig">继续阅读下一章 ›</button>
+    </div>
+  </div>
+</div>
+
+<div id="paraMenu">
+  <button data-act="split"><span class="mi">✂️</span>拆分</button>
+  <button data-act="mark"><span class="mi">🖍️</span>高亮</button>
+  <button data-act="bookmark"><span class="mi">🔖</span>书签</button>
+  <button data-act="translate"><span class="mi">🌐</span>翻译</button>
+  <button data-act="copy"><span class="mi">📋</span>复制</button>
+  <button data-act="read"><span class="mi">🔊</span>朗读</button>
+  <span id="paraMenuPlug"></span>
+</div>
+
+<footer>
+  <button class="iconbtn" id="btnHome"><span>📖</span><span class="t">阅读</span></button>
+  <button class="iconbtn" id="btnShelf"><span>📚</span><span class="t">书架</span></button>
+  <button class="iconbtn" id="btnDetail"><span>📃</span><span class="t">目录</span></button>
+  <button class="iconbtn" id="btnSet2"><span>⚙</span><span class="t">设置</span></button>
+</footer>
+
+<div id="player">
+  <div class="pinfo"><span id="playInfo">朗读 · 第 1 段</span><span id="playStatus">准备就绪</span></div>
+  <div class="pctrl">
+    <button id="playPrev" title="上一段">⏮</button>
+    <button id="playToggle" class="main" title="播放/暂停">▶</button>
+    <button id="playNext" title="下一段">⏭</button>
+    <button id="playStop" title="停止">⏹</button>
+    <select id="playRate" title="语速">
+      <option value="0.6">0.6×</option><option value="0.75">0.75×</option>
+      <option value="1" selected>1×</option><option value="1.25">1.25×</option>
+      <option value="1.5">1.5×</option><option value="1.75">1.75×</option>
+    </select>
+  </div>
+</div>
+
+<div class="sheet-mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <h3>设置 <button class="close" id="sheetClose">✕</button></h3>
+  <div class="setrow"><span>正文字号</span><input type="range" id="setFs" min="15" max="26" step="1"></div>
+  <div class="setrow"><span>行距</span><input type="range" id="setLh" min="1.4" max="2.1" step="0.05"></div>
+  <div class="setrow"><span>主题</span>
+    <div class="seg" id="segTheme"><button data-v="light">浅色</button><button data-v="sepia">护眼</button><button data-v="dark">深色</button></div>
+  </div>
+  <div class="setrow"><span>日文字体</span>
+    <div class="seg" id="segFont"><button data-v="mincho">明朝体</button><button data-v="sans">黑体</button></div>
+  </div>
+  <div class="setrow"><span>假名注音 <span style="font-size:11px;color:var(--sub)">汉字上标读音</span></span>
+    <div class="seg" id="segFuri"><button data-v="off">关闭</button><button data-v="sans">平假名</button><button data-v="sansromaji">罗马字</button><button data-v="serif">明朝体</button></div>
+  </div>
+  <div class="setrow"><span>词性着色 <span style="font-size:11px;color:var(--sub)">拆句按词性上色</span></span>
+    <div class="seg" id="segPos"><button data-v="off">关闭</button><button data-v="on">开启</button></div>
+  </div>
+  <div class="setrow" style="display:block"><span>翻译引擎 <span style="font-size:11px;color:var(--sub)">自动=多个引擎依次兜底，最稳</span></span>
+    <div class="seg" id="segTrans" style="margin-top:8px;flex-wrap:wrap"><button data-v="auto">自动兜底</button><button data-v="google">Google</button><button data-v="microsoft">Microsoft</button><button data-v="mymemory">MyMemory</button></div>
+  </div>
+  <div class="setrow"><span>翻译本章</span><button class="btn ghost" id="btnTransAll" style="padding:8px 14px">翻译本章</button></div>
+  <div class="setrow"><span>翻译整本</span><button class="btn ghost" id="btnTransBook" style="padding:8px 14px">翻译整本</button></div>
+  <div class="setrow"><span>清除本书译文</span><button class="btn ghost" id="btnClearTrans" style="padding:8px 14px">清除</button></div>
+  <div class="setrow"><span>朗读语音</span>
+    <select id="ttsVoice" class="enc" style="max-width:180px"><option value="">系统默认</option></select>
+  </div>
+  <div class="setrow"><span>朗读语速</span><input type="range" id="ttsRate" min="0.5" max="2" step="0.05"></div>
+  <div class="setrow"><span>朗读音调</span><input type="range" id="ttsPitch" min="0.5" max="2" step="0.05"></div>
+  <div class="setrow"><span>连续朗读 <span style="font-size:11px;color:var(--sub)">读完自动下一段</span></span>
+    <div class="seg" id="segAuto"><button data-v="off">关闭</button><button data-v="on">开启</button></div>
+  </div>
+  <div class="setrow"><span>朗读逐句高亮 <span style="font-size:11px;color:var(--sub)">跟读更方便</span></span>
+    <div class="seg" id="segHL"><button data-v="off">关闭</button><button data-v="on">开启</button></div>
+  </div>
+  <div class="setrow"><span>导出本书 TXT</span><button class="btn ghost" id="btnExport" style="padding:8px 14px">导出</button></div>
+  <div class="setrow"><span>🧩 插件中心 <span style="font-size:11px;color:var(--sub)">扩展新功能</span></span>
+    <button class="btn ghost" id="btnPlugins" style="padding:8px 14px">管理</button>
+  </div>
+  <div class="setrow"><span>❓ 使用说明 <span style="font-size:11px;color:var(--sub)">手势/功能/给AI的提示</span></span>
+    <button class="btn ghost" id="btnHelp" style="padding:8px 14px">查看</button>
+  </div>
+  <div id="plugSettingRows"></div>
+  <div class="setrow"><span style="color:var(--sub)">清除全部数据</span><button class="btn ghost danger" id="btnReset" style="padding:8px 14px">清除</button></div>
+  <div class="setrow" style="display:block"><span>🔖 本书书签 <span id="bmCount" style="color:var(--sub);font-weight:400"></span></span>
+    <div id="bmList" class="bmList"></div>
+  </div>
+  <p class="note">
+    <b>手势：</b>轻点 = 选中（字变红）并弹出工具菜单【拆分 / 高亮 / 书签 / 翻译 / 复制 / 朗读】· 双击 = 朗读日文 · <b>长按 = 中文覆盖原文，松手恢复日文</b>。<br>
+    <b>拆分</b>：用日语形态素分析按词切成片段（不切断单词），每个词按词性着色，点单个片段翻译，<span style="background:#fff3cd;color:#333;padding:0 4px;border-radius:3px">黄色</span>为主干。<br>
+    翻译用 Google 免费在线接口，译文会缓存在本机；长按覆盖只是临时预览，松手即恢复原文，不会改动原文。<br>
+    浏览按章加载，一章一章读更流畅。目录页的「继续阅读」会回到上次读到的章节。
+  </p>
+</div>
+
+<div class="sheet-mask" id="plugMask"></div>
+<div class="sheet" id="plugSheet">
+  <h3>🧩 插件中心 <button class="close" id="plugClose">✕</button></h3>
+  <div class="plug-doc">
+    内置插件点开关即可启用；也可新建自定义插件（JavaScript 通过 <code>api</code> 调用宿主能力）、导入/导出、上下排序。<br>
+    <b>常用接口：</b><code>api.on(事件,回调)</code> · <code>api.paras()/chapter()/book()</code> ·
+    <code>api.addParaButton(名,fn)</code> 段菜单 · <code>api.addHeaderButton/addShelfButton/addDetailButton/addChBarButton/addFootButton(名,fn)</code> 各处按钮 ·
+    <code>api.addSettingRow(名,键,默认)</code> 设置开关 · <code>api.translate/speak/css/toast/copy/download</code> ·
+    <code>api.setTranslator/setSpeaker</code> 接管引擎 · <code>api.config/store/saveConfig/saveStore</code> 存储。<br>
+    事件：<code>ready/render/paraSelect/paraMenu/scroll/bookChange/chapterChange/viewChange/transDone/markChange/bookmarkChange/importDone/settingsChange</code>。
+    完整说明见项目根目录 <code>AGENTS.md</code>，或点下方「API 参考」。
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:10px">
+    <button class="btn ghost" id="plugApiDoc" style="flex:1;font-size:12.5px;padding:8px">📖 API 参考</button>
+    <button class="btn ghost" id="plugTemplates" style="flex:1;font-size:12.5px;padding:8px">✨ 示例模板</button>
+  </div>
+  <div id="plugList"></div>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+    <button class="btn primary" id="plugAdd" style="flex:1">＋ 新建插件</button>
+    <button class="btn ghost" id="plugImport" style="flex:1;font-size:13px">📥 导入</button>
+    <button class="btn ghost" id="plugExport" style="flex:1;font-size:13px">📤 导出</button>
+  </div>
+  <input type="file" id="plugImportFile" accept=".json" style="display:none">
+</div>
+
+<!-- 插件 API 参考 -->
+<div class="sheet-mask" id="apiMask"></div>
+<div class="sheet" id="apiSheet">
+  <h3>📖 插件 API 参考 <button class="close" id="apiClose">✕</button></h3>
+  <div class="help-sec">
+    <h4>基本结构</h4>
+    <pre>api.on('render', function(book){
+  // 阅读页渲染后执行
+});
+api.addParaButton('按钮名', function(i, chapter){
+  api.toast('点第 '+(i+1)+' 段');
+});</pre>
+    <p>每段插件代码运行在独立函数里，参数只有一个 <code>api</code>。用 <code>new Function('api', code)</code> 执行，不要依赖外部变量。</p>
+  </div>
+  <div class="help-sec">
+    <h4>事件 · api.on(名, 回调)</h4>
+    <p><code>ready</code> 启动完成 · <code>render</code> 阅读页渲染(参数 book) · <code>paraSelect</code> 选中段(i) · <code>paraMenu</code> 弹菜单({i,book}) · <code>scroll</code> 滚动(Y) · <code>bookChange</code> 打开书 · <code>chapterChange</code> 切章({chapter,book}) · <code>viewChange</code> 切界面(view) · <code>transDone</code> 翻译完成 · <code>markChange/bookmarkChange</code> 高亮/书签 · <code>importDone</code> 导入完成 · <code>settingsChange</code> 设置变化。</p>
+  </div>
+  <div class="help-sec">
+    <h4>数据读取</h4>
+    <p><code>api.paras()</code> 当前章段落数组 · <code>api.chapter()</code> 当前章对象 · <code>api.book()</code> 当前书 · <code>api.books()</code> 全部书 · <code>api.settings()</code> 设置 · <code>api.view()</code> 当前界面 · <code>api.chapterIndex()</code> 章序号 · <code>api.trans(i)</code> 第i段译文 · <code>api.chapterLabel(c,ci)</code> 章标题。</p>
+  </div>
+  <div class="help-sec">
+    <h4>数据修改 / 导航</h4>
+    <p><code>api.setPara(i,text)</code> 改段落 · <code>api.setTrans(i,text)</code> 写译文 · <code>api.mark(i)/bookmark(i)</code> 切换高亮/书签 · <code>api.selectPara(i)</code> 选中 · <code>api.openChapter(ci)</code> 跳章 · <code>api.goShelf()/openDetail(id)</code> 切页 · <code>api.render()</code> 刷新当前页 · <code>api.setSetting(键,值)</code> 改设置并触发 settingsChange。</p>
+  </div>
+  <div class="help-sec">
+    <h4>UI 挂载点</h4>
+    <p><code>api.addParaButton(名,fn)</code> 段落菜单 · <code>api.addHeaderButton(名,fn)</code> 顶部栏 · <code>api.addShelfButton</code> 书架 · <code>api.addDetailButton</code> 详情页 · <code>api.addChBarButton</code> 章节栏 · <code>api.addFootButton</code> 底部栏 · <code>api.addSettingRow(名,键,默认)</code> 在设置里加一个开关（值自动存入 settings）。</p>
+  </div>
+  <div class="help-sec">
+    <h4>翻译 / 朗读 / 工具</h4>
+    <p><code>api.translate(text)</code> 返回 Promise&lt;string&gt; · <code>api.setTranslator(fn)</code> 接管翻译 · <code>api.speak(i,cont)</code> 朗读(cont=true连读) · <code>api.setSpeaker(fn)</code> 接管朗读 · <code>api.css(cssText)</code> 注入样式 · <code>api.toast(文字)</code> 提示 · <code>api.copy(text)</code> 复制 · <code>api.download(名,text)</code> 下载文件。</p>
+  </div>
+  <div class="help-sec">
+    <h4>存储</h4>
+    <p><code>api.config</code> 插件配置对象（在编辑器里填 JSON，用户可改）· <code>api.saveConfig()</code> 保存配置 · <code>api.store</code> 私有存储对象 · <code>api.saveStore()</code> 保存存储。两者都持久化到 IndexedDB。</p>
+  </div>
+</div>
+
+<!-- 示例模板库 -->
+<div class="sheet-mask" id="tplMask"></div>
+<div class="sheet" id="tplSheet">
+  <h3>✨ 示例模板 <button class="close" id="tplClose">✕</button></h3>
+  <p style="font-size:12px;color:var(--sub);line-height:1.6;margin:0 0 12px">点一个模板即复制代码到新插件，可再改。用于学习 API 和快速起步。</p>
+  <div id="tplList"></div>
+</div>
+
+<div class="sheet-mask" id="ruleMask"></div>
+<div class="sheet" id="ruleSheet">
+  <h3>章节识别规则 <button class="close" id="ruleClose">✕</button></h3>
+  <p style="font-size:12px;color:var(--sub);line-height:1.6;margin:0 0 12px">
+    每本书标题格式不同。这里选一条规则立即重新分章，右侧是预计识别出的章节数（一般 3 章以上、且明显少于总行数才合理）。选「自动」会择优。都不行就填自定义正则。
+  </p>
+  <div id="ruleList"></div>
+</div>
+
+<!-- 使用说明抽屉 -->
+<div class="sheet-mask" id="helpMask"></div>
+<div class="sheet" id="helpSheet">
+  <h3>❓ 使用说明 <button class="close" id="helpClose">✕</button></h3>
+  <div class="help-sec">
+    <h4>📖 这是什么</h4>
+    <p>一个日文小说「点读翻译」阅读器。只需导入<b>日文 TXT</b>，中文译文按需在线生成并缓存在本机。按章加载，一章一章读更流畅；数据只存在你自己手机里，不上传。</p>
+  </div>
+  <div class="help-sec">
+    <h4>👆 三种手势（核心）</h4>
+    <ul>
+      <li><span class="kbd">轻点段落</span> 字变红选中，并弹出工具菜单：拆分 / 高亮 / 书签 / 翻译 / 复制 / 朗读。</li>
+      <li><span class="kbd">双击段落</span> 朗读这段日文。</li>
+      <li><span class="kbd">长按段落</span> 中文覆盖原文，<b>松手立即恢复日文</b>（临时预览，不改原文）。第二次长按秒出，因为译文已缓存。</li>
+    </ul>
+  </div>
+  <div class="help-sec">
+    <h4>📚 导入与分章</h4>
+    <p>书架页可「扫描文件夹」或「选多个 TXT」，每本自动成为一本书。导入时自动识别章节（第N章/第N話/序章/数字行等）。若目录识别不准，进详情页点「⟳ 重新识别章节」，挑一条显示章节数合理的规则，或填自定义正则。</p>
+  </div>
+  <div class="help-sec">
+    <h4>🌐 翻译</h4>
+    <p>设置里可切换引擎：<b>自动兜底</b>（Google→Microsoft→MyMemory 依次尝试，最稳）/ Google（快）/ Microsoft（准）/ MyMemory（官方稳）。译文缓存在本机，可「翻译本章 / 翻译整本」批量生成，也可「清除本书译文」。</p>
+  </div>
+  <div class="help-sec">
+    <h4>🔊 朗读</h4>
+    <p>双击段落或菜单「朗读」开始。播放条可切上一段/下一段、暂停、调速。设置里可选语音、语速、音调，开启「连续朗读」读完自动下一段、「逐句高亮」跟读。切到后台会自动暂停。假名注音按钮 <span class="kbd">あ</span> 可在汉字上标读音（平假名/罗马字/明朝体）。</p>
+  </div>
+  <div class="help-sec">
+    <h4>✂️ 拆句（长难句）</h4>
+    <p>轻点段落 →「拆分」，用日语形态素分析（Kuromoji）按词切成片段——单词不会被切断，每个词按词性着色（名词/动词/形容词/助词等，见面板底部图例），首次打开需加载词典约 1-3 秒。<span style="background:#fff3cd;color:#333;padding:0 4px;border-radius:3px">黄色</span>约为主干。点单个片段可单独翻译，「翻译全部」一次译完。设置里可关闭「词性着色」。</p>
+  </div>
+  <div class="help-sec">
+    <h4>🧩 插件</h4>
+    <p>设置 → 插件中心。内置插件点开关即可启用；可新建自定义插件、导入/导出、上下排序。插件通过 <code>api</code> 调用宿主能力，详见插件中心顶部说明。</p>
+  </div>
+  <div class="help-sec">
+    <h4>🤖 给其他 AI（接手优化）</h4>
+    <p>项目根目录有 <code>AGENTS.md</code>，是专门写给 AI 的项目说明：架构、数据流、关键函数、插件 API 全参考、如何加插件、测试与打包命令。让其他 AI 读它即可安全地继续优化或加功能。</p>
+    <div class="box" style="font-size:11.5px;color:var(--sub)">维护约定：单文件应用，改完先跑语法检查（抽取 &lt;script&gt; 用 <code>node --check</code>）+ Playwright 端到端测试，全绿后再同步进 APK 重新构建。</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Kuromoji 形态素分析：词典在 kuromoji/dict/，加载失败时自动降级 -->
+<script src="kuromoji/kuromoji.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- IndexedDB ---------- */
+const DB={
+  db:null,
+  open(){return new Promise((res,rej)=>{
+    const r=indexedDB.open('novel-reader',2);
+    r.onupgradeneeded=()=>{try{r.result.createObjectStore('kv')}catch(e){}};
+    r.onsuccess=()=>{this.db=r.result;res(this.db)};
+    r.onerror=()=>rej(r.error);
+  })},
+  set(k,v){return new Promise((res,rej)=>{
+    if(!this.db)return res();
+    const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);
+    tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error);
+  })},
+  get(k){return new Promise((res)=>{
+    if(!this.db)return res(undefined);
+    const tx=this.db.transaction('kv','readonly');const rq=tx.objectStore('kv').get(k);
+    rq.onsuccess=()=>res(rq.result);rq.onerror=()=>res(undefined);
+  })},
+  del(k){return new Promise((res)=>{if(!this.db)return res();const tx=this.db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=()=>res();})}
+};
+
+/* ---------- 状态 ---------- */
+const DEF={fs:18,lh:1.75,theme:'light',font:'mincho',clean:true,furi:'off',ttsRate:1,ttsPitch:1,ttsAuto:'off',ttsVoice:'',ttsHighlight:'on',transEngine:'auto',posColor:'on'};
+let S={books:[],cur:null,settings:{...DEF}};
+let VIEW='shelf';          // shelf | detail | reader
+let CI=0;                  // 当前章索引
+let HOLD={active:false,i:-1,orig:'',token:0,hideTimer:null};  // 长按覆盖状态
+const $=id=>document.getElementById(id);
+const reader=$('reader');
+function curBook(){return S.books.find(b=>b.id===S.cur)||null}
+function curChapter(){const b=curBook();return b&&b.chapters&&b.chapters[CI]?b.chapters[CI]:null}
+function esc(s){return String(s).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),1600);statusEl.textContent=msg;setTimeout(updateStatus,1700)}
+const statusEl=$('status');
+const COVER_COLORS=['#5b86c4','#7a6bb5','#3f6d9e','#4a90a4','#6c7fc0','#2f6fb0','#8878b8','#4a76b8','#5a6fa5','#3d7a9c'];
+function coverColor(name){let h=0;for(let i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;return COVER_COLORS[h%COVER_COLORS.length]}
+function coverHTML(name,cls){return '<div class="cover '+(cls||'')+'" style="background:linear-gradient(155deg,'+coverColor(name)+',rgba(30,60,110,.45))">'+esc(name.slice(0,12))+'</div>'}
+
+/* ---------- 文件读取 / 编码 ---------- */
+async function readFileSmart(file,enc){
+  const buf=await file.arrayBuffer();
+  if(enc&&enc!=='auto'){
+    try{return new TextDecoder(enc,{fatal:false}).decode(buf)}catch(e){return new TextDecoder('utf-8').decode(buf)}
+  }
+  try{return new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){}
+  try{return new TextDecoder('shift_jis',{fatal:true}).decode(buf)}catch(e){}
+  try{return new TextDecoder('gb18030',{fatal:true}).decode(buf)}catch(e){}
+  return new TextDecoder('utf-8').decode(buf);
+}
+function isNoiseLine(t){
+  if(/https?:\/\//i.test(t))return true;
+  if(/^(总计|合计|累计|百度|有道|GPT|字?数)\s*[:：]\s*\d/i.test(t))return true;
+  return false;
+}
+/* ============ 章节识别：规则库 + 自动择优 + 自定义（参考 Legado/MiniRead/Reeden） ============ */
+// 全角/中文数字转阿拉伯数字
+function toNum(s){
+  s=String(s).replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0));
+  if(/^\d+$/.test(s))return parseInt(s,10);
+  const cn={零:0,〇:0,一:1,二:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9};
+  if(cn[s]!=null)return cn[s];
+  if(s==='十')return 10;
+  const m=s.match(/^([二三四五六七八九]?)十([一二三四五六七八九]?)$/);
+  if(m)return (m[1]?cn[m[1]]:1)*10+(m[2]?cn[m[2]]:0);
+  return null;
+}
+// 内置规则库：每条含名称与整行正则。逐条试，选“命中数合理且最多”的一条。
+const TOC_RULES=[
+  {id:'dai',  name:'第N章/回/卷/节', re:/^[ \t　]{0,4}[【\[]?第\s*[0-9０-９〇零一二两三四五六七八九十百千万]+\s*[章回卷節节編编部篇話话]\s*[\]】]?[\s:：、.．—-]*.{0,30}$/},
+  {id:'sp',   name:'序章/番外/后记', re:/^[ \t　]{0,4}[【\[]?\s*(序章|序盤|終章|终章|番外|後記|后记|楔子|开篇|尾章|尾声|尾聲|プロローグ|エピローグ|はじめに|おわりに|Prologue|Epilogue)[^\n]{0,20}$/i},
+  {id:'eng',  name:'Chapter N',     re:/^[ \t　]{0,4}(Chapter|Episode|Vol|Volume|PART|Part|Act|ACT)\.?\s*[0-9０-９IVXLC]{1,8}\b.{0,40}$/i},
+  {id:'bracket',name:'【N】/〔N〕',   re:/^[ \t　]{0,4}[【〔\[]\s*[0-9０-９〇零一二两三四五六七八九十百]+[〕】\]][\s:：、.．—-]*.{0,30}$/},
+  {id:'numdot',name:'1、/1. 标题',   re:/^[ \t　]{0,4}[0-9０-９]{1,4}[、.．]\s*.{1,40}$/},
+  {id:'dai2', name:'第N話/篇（短）', re:/^[ \t　]{0,4}第\s*[0-9０-９〇零一二两三四五六七八九十百]{1,6}\s*[話话篇節节]\s*.{0,24}$/},
+  {id:'cir',  name:'①②③…',         re:/^[ \t　]{0,4}[①②③④⑤⑥⑦⑧⑨⑩][\s、.．]*.{0,30}$/},
+  {id:'sono', name:'其のN（日文）',  re:/^[ \t　]{0,4}其[の之][一二三四五六七八九十壱弐参0-9０-９]{1,4}[\s、.．]*.{0,30}$/},
+  {id:'cnum', name:'纯中文数字行',   re:/^[ \t　]{0,4}[一二三四五六七八九十百]{1,6}[\s　]*$/},
+  {id:'pnum', name:'纯数字行',       re:/^[ \t　]{0,4}[（(]?[0-9０-９]{1,4}[）)]?[\s　]*$/},
+];
+// 形状归纳兜底（来自 novel-parse 思路）：A 数字在行首附近且递增；B 无数字短标题+后跟长正文
+function shapeAuto(lines){
+  const hits=new Set();
+  // A) 数字在开头几个字符内、且序号递增
+  const numCand=[];
+  for(let i=0;i<lines.length;i++){
+    const t=lines[i].trim();
+    if(!t||t.length>34||/[。！？!?，,、；;]$/.test(t))continue;
+    const m=t.match(/^([^\d０-９]{0,4})([0-9０-９]{1,4}|[〇零一二两三四五六七八九十百]{1,6})/);
+    if(!m)continue;
+    const n=toNum(m[2]);if(n==null)continue;
+    numCand.push({i,n});
+  }
+  if(numCand.length>=2){
+    let inc=0,dec=0;
+    for(let k=1;k<numCand.length;k++){if(numCand[k].n>numCand[k-1].n)inc++;else if(numCand[k].n<numCand[k-1].n)dec++}
+    if(inc>=numCand.length-1||dec>=numCand.length-1){numCand.forEach(c=>hits.add(c.i));return [...hits].sort((a,b)=>a-b)}
+  }
+  // B) 无数字：短行 + 紧跟较长正文，反复出现且长度相近 → 标题
+  const plain=[];
+  for(let i=0;i<lines.length-1;i++){
+    const t=lines[i].trim(),next=(lines[i+1]||'').trim();
+    if(!t||t.length<2||t.length>20)continue;
+    if(/[。！？!?，,、；;：:]$/.test(t))continue;
+    if(/[0-9０-９]/.test(t))continue;
+    if(next.length<15)continue;         // 后面必须是较长正文
+    plain.push({i,len:t.length});
+  }
+  if(plain.length>=3){
+    const lens=plain.map(p=>p.len);
+    if(Math.max(...lens)-Math.min(...lens)<=8){plain.forEach(p=>hits.add(p.i))}
+  }
+  return hits.size>=2?[...hits].sort((a,b)=>a-b):null;
+}
+// 从若干候选“命中行号集合”里择优：≥2 命中、且不超过总行数一半（超过视为正文误伤）
+function scoreMatches(lines,idxsArr){
+  const total=lines.filter(l=>l.trim()).length||1;
+  let best=null;
+  for(const x of idxsArr){
+    if(!x||x.length<2)continue;
+    if(x.length>total*0.5)continue;          // 匹配过半 = 正文误伤，忽略
+    if(!best||x.length>best.length)best=x;
+  }
+  return best;
+}
+function newChapter(title){return {title:title||'正文',paras:[],trans:[],marks:[],bookmarks:[],splits:{},splitOpen:-1,scroll:0}}
+/* 选中的规则 id 决定用哪条；'auto'=自动择优，'custom'=用户正则(b.tocCustom) */
+function detectChapterLines(lines,b,splitCh){
+  if(!splitCh)return new Set();
+  const ruleId=b?.tocRule||'auto';
+  // 单条指定规则
+  if(ruleId!=='auto'){
+    if(ruleId==='custom'){
+      const re=b.tocCustom?safeRegex(b.tocCustom):null;
+      if(re){const hit=[];lines.forEach((l,i)=>{if(re.test(l.trim()))hit.push(i)});return new Set(hit)}
+      return new Set();
+    }
+    if(ruleId==='shape'){const hit=shapeAuto(lines);return new Set(hit||[])}
+    const r=TOC_RULES.find(x=>x.id===ruleId);
+    if(r){const hit=[];lines.forEach((l,i)=>{if(r.re.test(l.trim()))hit.push(i)});return new Set(hit)}
+  }
+  // 自动：逐条试 + 形状归纳，取命中最多且合理的一条
+  const all=TOC_RULES.map(r=>{const hit=[];lines.forEach((l,i)=>{if(r.re.test(l.trim()))hit.push(i)});return hit});
+  all.push(shapeAuto(lines)||[]);
+  const best=scoreMatches(lines,all);
+  return new Set(best||[]);
+}
+function safeRegex(src){try{return new RegExp(src)}catch(e){return null}}
+/* 解析全书为章节 */
+// 段落结束判定：一行文本是否像“一个自然段说完”（以句末标点/后引号结尾）
+function looksLikeParaEnd(t){
+  if(!t)return false;
+  return /[。．！？!?』」』”」]$/.test(t)||/…{1,2}$/.test(t);
+}
+// 探测文本采用的段落风格：'blank'(空行分段) / 'sentence'(每行一句/段，无空行) / 'indent'(缩进分段)
+function detectParaStyle(lines,hit){
+  let nonEmpty=0,endPunct=0,blankAfterPara=0,indented=0;
+  for(let i=0;i<lines.length;i++){
+    if(hit.has(i))continue;
+    const t=lines[i].trim();
+    if(!t)continue;
+    nonEmpty++;
+    if(looksLikeParaEnd(t))endPunct++;
+    if(/^[\u3000　]{1,}/.test(lines[i])||/^ {2,}/.test(lines[i]))indented++;
+    // 该行后面紧跟空行
+    if(i+1<lines.length&&!lines[i+1].trim())blankAfterPara++;
+  }
+  if(nonEmpty<3)return 'blank';
+  const endRatio=endPunct/nonEmpty;
+  const blankRatio=blankAfterPara/nonEmpty;
+  // 大量行以句末标点结尾 + 几乎没有空行 → 每行自成一个段落（轻小说常见排版）
+  if(endRatio>=0.7&&blankRatio<0.12)return 'sentence';
+  return 'blank';
+}
+function parseBook(text,clean,b,splitCh){
+  text=text.replace(/\r\n?/g,'\n');
+  let lines=text.split('\n');
+  if(clean)lines=lines.map(l=>isNoiseLine(l.trim())?'':l);
+  const hit=detectChapterLines(lines,b,splitCh);
+  const paraStyle=detectParaStyle(lines,hit);
+  const chapters=[];
+  let cur=newChapter('正文'),buf=[];
+  const flushPara=()=>{const t=buf.join('\n').trim();if(t)cur.paras.push(t);buf=[]};
+  const startCh=title=>{flushPara();cur=newChapter(title);chapters.push(cur)};
+  chapters.push(cur);
+  for(let i=0;i<lines.length;i++){
+    const raw=lines[i],trimmed=raw.trim();
+    if(!trimmed){flushPara();continue}
+    if(hit.has(i)){startCh(trimmed);continue}
+    const indented=/^[\u3000　]{1,}/.test(raw)||/^ {2,}/.test(raw);
+    if(indented&&buf.length)flushPara();
+    buf.push(trimmed);
+    // sentence 风格：每个以句末标点结尾的行立即成为一个独立段落，避免整章并成一段
+    if(paraStyle==='sentence'&&looksLikeParaEnd(trimmed))flushPara();
+  }
+  flushPara();
+  const out=chapters.filter(c=>c.paras.length>0);
+  out.forEach(c=>{c.trans=new Array(c.paras.length).fill('')});
+  return out;
+}
+
+/* ---------- 数据迁移 ---------- */
+// 老数据把“每行一段、无空行”的正文合成了一段（段内保留 \n）。对未加工的书自动按行重切，减少卡顿。
+function reparaBook(b){
+  if(b.__repara)return b;             // 只自动处理一次
+  (b.chapters||[]).forEach(c=>{
+    const paras=c.paras||[];
+    // 已翻译/高亮/书签/拆句的书不动，避免破坏用户数据
+    const processed=(c.trans||[]).some(t=>t&&String(t).trim())||(c.marks||[]).length||(c.bookmarks||[]).length||(c.splits&&Object.keys(c.splits).length);
+    if(processed)return;
+    const hasJoinedLine=paras.some(p=>typeof p==='string'&&p.indexOf('\n')>=0);
+    if(!hasJoinedLine)return;
+    const lines=[];
+    paras.forEach(p=>String(p).split('\n').forEach(l=>lines.push(l)));
+    if(detectParaStyle(lines,new Set())!=='sentence')return;
+    const out=[];let buf=[];
+    const flush=()=>{const t=buf.join('\n').trim();if(t)out.push(t);buf=[]};
+    lines.forEach(l=>{const t=l.trim();if(!t){flush();return}buf.push(t);if(looksLikeParaEnd(t))flush()});
+    flush();
+    if(out.length>paras.length){
+      c.paras=out;c.trans=new Array(out.length).fill('');
+      c.marks=[];c.bookmarks=[];c.splits={};c.splitOpen=-1;
+    }
+  });
+  b.__repara=1;
+  return b;
+}
+function migrateBook(b){
+  if(b.chapters&&Array.isArray(b.chapters)){
+    // 新结构，确保字段齐全
+    b.chapters.forEach(c=>{
+      c.trans=c.trans||new Array(c.paras.length).fill('');
+      c.marks=c.marks||[];c.bookmarks=c.bookmarks||[];c.splits=c.splits||{};
+      if(c.splitOpen==null)c.splitOpen=-1;if(c.scroll==null)c.scroll=0;
+    });
+    if(b.lastChapter==null)b.lastChapter=0;
+    reparaBook(b);
+    return b;
+  }
+  // 旧结构：整本作为单章
+  const c=newChapter('全文');
+  c.paras=b.paras||[];c.trans=b.trans||new Array(c.paras.length).fill('');
+  c.marks=b.marks||[];c.bookmarks=b.bookmarks||[];c.splits=b.splits||{};c.splitOpen=b.splitOpen==null?-1:b.splitOpen;c.scroll=b.scroll||0;
+  return {id:b.id,name:b.name,chapters:[c],lastChapter:0,updated:Date.now(),author:'',status:'連載中'};
+}
+async function persistBooks(){await DB.set('books',{books:S.books,cur:S.cur})}
+function saveScroll(){
+  const b=curBook(),c=curChapter();
+  if(b&&c){c.scroll=window.scrollY;b.lastChapter=CI;DB.set('books',{books:S.books,cur:S.cur})}
+}
+
+/* ---------- 导入 ---------- */
+async function importFiles(fileList){
+  const warn=$('importWarn');warn.textContent='';
+  const files=[...fileList].filter(f=>/\.txt$/i.test(f.name)||f.type==='text/plain');
+  if(!files.length){warn.textContent='没有找到 TXT 文件';return}
+  const clean=$('cleanNoise').checked,splitCh=$('splitChapter').checked;
+  let added=0,totalCh=0;
+  for(const f of files){
+    let text;
+    try{text=await readFileSmart(f,'auto')}catch(e){continue}
+    let name=f.name.replace(/\.txt$/i,'');
+    if(S.books.some(b=>b.name===name))name=name+' ('+(S.books.filter(b=>b.name.startsWith(name)).length)+')';
+    const bookStub={tocRule:'auto',tocCustom:''};
+    const chapters=parseBook(text,clean,bookStub,splitCh);
+    if(!chapters.length)continue;
+    S.books.push({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),name,chapters,lastChapter:0,updated:Date.now(),tocRule:'auto',tocCustom:''});
+    added++;totalCh+=chapters.length;
+  }
+  if(!added){warn.textContent='这些 TXT 里没有解析出正文段落';return}
+  await persistBooks();
+  renderShelf();
+  statusEl.textContent='已导入 '+added+' 本 · 共 '+totalCh+' 章';
+  toast('已导入 '+added+' 本，共 '+totalCh+' 章');
+  PLUG.emit('importDone',{added,totalCh,books:S.books});
+}
+/* 章标题显示 */
+function chapterLabel(c,idx){
+  let t=(c.title||'').trim();
+  if(/^[0-9０-９]{1,3}$/.test(t)){
+    const n=parseInt(t.replace(/[０-９]/g,d=>String.fromCharCode(d.charCodeAt(0)-0xFEE0)),10);
+    return '第'+String(n).padStart(2,'0')+'話';
+  }
+  if(t.length<=11)return t;
+  return t.slice(0,10)+'…';
+}
+/* ---------- 书架页 ---------- */
+function bookProgress(b){
+  const total=b.chapters.length,read=b.lastChapter+1;
+  return {pct:Math.round(read/total*100),read,total};
+}
+function renderShelf(){
+  const shelf=$('shelf');
+  $('shelfCount').textContent=S.books.length?('共 '+S.books.length+' 本'):'';
+  if(!S.books.length){shelf.innerHTML=
+    '<div class="empty-shelf" style="display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 16px 20px">'+
+      '<img src="assets/maid_q.webp" alt="" style="width:120px;height:auto;opacity:.95;filter:drop-shadow(0 6px 14px rgba(74,118,184,.25))">'+
+      '<div style="font-size:14px;font-weight:700;color:var(--accent)">书架还空空的呢 ✿</div>'+
+      '<div style="font-size:12px">点上方按钮导入日文 TXT，开始阅读吧</div>'+
+    '</div>';return}
+  let h='';
+  for(const b of S.books){
+    const p=bookProgress(b);
+    h+='<div class="bookcard" data-book="'+b.id+'">'+
+      coverHTML(b.name)+
+      '<div class="binfo">'+
+        '<div class="bname">'+esc(b.name)+'</div>'+
+        '<div class="bmeta">'+b.chapters.length+' 章 · 读到第 '+p.read+' 章'+(b.lastChapter>0?' · 未读完':'')+'</div>'+
+        '<div class="bprog"><i style="width:'+p.pct+'%"></i></div>'+
+      '</div>'+
+      '<button class="bdel" data-del="'+b.id+'" title="移除">✕</button>'+
+    '</div>';
+  }
+  shelf.innerHTML=h;
+}
+$('btnFolder').addEventListener('click',()=>$('dirInput').click());
+$('btnFiles').addEventListener('click',()=>$('fileInput').click());
+$('dirInput').addEventListener('change',async e=>{if(e.target.files.length)await importFiles(e.target.files);e.target.value=''});
+$('fileInput').addEventListener('change',async e=>{if(e.target.files.length)await importFiles(e.target.files);e.target.value=''});
+$('shelf').addEventListener('click',async e=>{
+  const del=e.target.closest('[data-del]');
+  if(del){
+    const id=del.dataset.del;
+    if(!confirm('从书架移除这本书？译文缓存也会一并删除。'))return;
+    S.books=S.books.filter(b=>b.id!==id);
+    if(S.cur===id)S.cur=S.books.length?S.books[0].id:null;
+    await persistBooks();renderShelf();return;
+  }
+  const item=e.target.closest('[data-book]');
+  if(item){openDetail(item.dataset.book)}
+});
+
+/* ---------- 界面切换 ---------- */
+function showView(v){
+  VIEW=v;
+  $('shelfView').classList.toggle('active',v==='shelf');
+  $('detailView').classList.toggle('active',v==='detail');
+  $('readerView').classList.toggle('active',v==='reader');
+  $('btnBack').classList.toggle('show',v!=='shelf');
+  $('logo').textContent=v==='shelf'?'点读翻译':(v==='detail'?'作品详情':'阅读');
+  $('btnFuri').style.display=v==='reader'?'flex':'none';
+  $('btnSearch').style.display=v==='reader'?'flex':'none';
+  $('fsCtl').style.display=v==='reader'?'flex':'none';
+  $('btnDetail').style.display=(v==='shelf')?'none':'flex';
+  // 底部栏选中态
+  const footMap={shelf:'btnShelf',detail:'btnDetail',reader:'btnHome'};
+  ['btnHome','btnShelf','btnDetail','btnSet2'].forEach(id=>{const el=$(id);if(el)el.classList.toggle('active',id===footMap[v])});
+  window.scrollTo(0,0);
+  PLUG.emit('viewChange',v);
+}
+
+/* ---------- 详情页（仿图一） ---------- */
+function openDetail(id){
+  if(id)S.cur=id;
+  if(!curBook()){goShelf();return}
+  persistBooks();
+  renderDetail();
+  showView('detail');
+  updateStatus();
+  PLUG.emit('bookChange',curBook());
+}
+function renderDetail(){
+  const b=curBook(),box=$('detailBody');if(!b)return;
+  const chapCount=b.chapters.length;
+  let chHTML='';
+  b.chapters.forEach((c,i)=>{
+    const read=i<b.lastChapter;
+    chHTML+='<div class="chip2'+(read?' read':'')+'" data-ch="'+i+'">'+esc(chapterLabel(c,i))+(read?'<span class="ck">已读</span>':'')+(i===b.lastChapter?'<span class="ck">·读到这</span>':'')+'</div>';
+  });
+  box.innerHTML=
+    '<div class="wrap">'+
+      '<div class="dhero">'+coverHTML(b.name)+
+        '<div class="dmeta">'+
+          '<h1 class="dtitle">'+esc(b.name)+'</h1>'+
+          '<div class="drow">共 <b>'+chapCount+'</b> 章 · 读到第 <b>'+(b.lastChapter+1)+'</b> 章</div>'+
+        '</div>'+
+        '<img class="dwaifu" src="assets/maid_q.webp" alt="">'+
+      '</div>'+
+      '<div class="dtags"><span class="dtag">日文</span><span class="dtag">点读翻译</span><span class="dtag">分章阅读</span></div>'+
+      '<div class="dacts">'+
+        '<button class="btn primary" id="btnContinue">▶ 继续阅读</button>'+
+        '<button class="btn ghost" id="btnStart">从头开始</button>'+
+      '</div>'+
+      '<div class="dacts" style="padding-top:0">'+
+        '<button class="btn ghost" id="btnResplit" style="flex:1;font-size:13px">⟳ 重新识别章节</button>'+
+      '</div>'+
+      '<div class="shelf-h" style="margin:14px 16px 0">目录 <span style="font-weight:400">共 '+chapCount+' 章</span></div>'+
+      '<div class="chgrid">'+chHTML+'</div>'+
+    '</div>';
+  $('btnContinue').onclick=()=>openChapter(b.lastChapter,true);
+  $('btnStart').onclick=()=>openChapter(0,true);
+  $('btnResplit').onclick=()=>resplitCurrent();
+  box.querySelectorAll('.chip2[data-ch]').forEach(c=>c.onclick=()=>openChapter(+c.dataset.ch,true));
+  setTimeout(()=>renderPlugDetailBtns(),0);
+}
+$('btnDetail').addEventListener('click',()=>{if(curBook())openDetail(S.cur)});
+$('btnBack').addEventListener('click',()=>{if(VIEW==='reader')openDetail(S.cur);else goShelf()});
+function goShelf(){if(HOLD.active)releaseHold();hidePlayer();renderShelf();showView('shelf');updateStatus()}
+
+/* 重新识别章节 —— 打开规则选择抽屉 */
+function resplitCurrent(){
+  const b=curBook();if(!b)return;
+  renderRuleSheet();
+  $('ruleMask').classList.add('show');$('ruleSheet').classList.add('show');
+}
+/* 预览某规则能切出几章（用现有段落拼回文本） */
+function rulePreview(b,ruleId,custom){
+  const text=b.chapters.map(c=>c.paras.join('\n')).join('\n\n');
+  let lines=text.replace(/\r\n?/g,'\n').split('\n');
+  if(S.settings.clean)lines=lines.map(l=>isNoiseLine(l.trim())?'':l);
+  const stub={tocRule:ruleId,tocCustom:custom};
+  return detectChapterLines(lines,stub,true).size;
+}
+function renderRuleSheet(){
+  const b=curBook();if(!b)return;
+  const box=$('ruleList');
+  const opts=[{id:'auto',name:'自动（推荐·择优）'},{id:'shape',name:'智能形状归纳'},
+    ...TOC_RULES.map(r=>({id:r.id,name:r.name})),{id:'custom',name:'自定义正则'}];
+  box.innerHTML=opts.map(o=>{
+    let preview='';
+    if(o.id!=='custom')preview=rulePreview(b,o.id,'')+' 章';
+    const on=b.tocRule===o.id;
+    return '<div class="rule-item'+(on?' on':'')+'" data-rule="'+o.id+'">'+
+      '<span class="rn">'+esc(o.name)+'</span><span class="rc">'+preview+'</span>'+
+      (on?'<span class="rok">✓</span>':'')+'</div>';
+  }).join('')+
+  '<div id="customRuleBox" style="display:'+(b.tocRule==='custom'?'block':'none')+';margin-top:10px">'+
+    '<input id="tocCustom" placeholder="整行正则，如 ^【\\d+】风雨" value="'+esc(b.tocCustom||'')+'" style="width:100%;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--fg);padding:9px;font-size:13px">'+
+    '<div style="font-size:11.5px;color:var(--sub);margin-top:5px;line-height:1.5">去掉首尾空格后整行匹配即视为章节标题。可先在下方粘贴几行原文测试。</div>'+
+    '<textarea id="tocTest" placeholder="粘贴几行章节标题原文测试正则" style="width:100%;height:70px;margin-top:8px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--fg);padding:8px;font-size:12px"></textarea>'+
+    '<div id="tocTestOut" style="font-size:12px;color:var(--accent);margin-top:5px"></div>'+
+    '<button class="btn primary" id="tocCustomApply" style="margin-top:8px;width:100%">用此正则重新分章</button>'+
+  '</div>';
+  // 绑定选择
+  box.querySelectorAll('.rule-item').forEach(it=>it.onclick=()=>{
+    const id=it.dataset.rule;
+    if(id==='custom'){$('customRuleBox').style.display='block';return}
+    doResplit(id,'');
+  });
+  const apply=$('tocCustomApply');
+  if(apply)apply.onclick=()=>{
+    const re=$('tocCustom').value.trim();
+    if(!re){toast('请先填正则');return}
+    if(!safeRegex(re)){toast('正则格式有误');return}
+    doResplit('custom',re);
+  };
+  const testArea=$('tocTest');
+  if(testArea)testArea.oninput=()=>{
+    const re=safeRegex(($('tocCustom').value||'').trim());const out=$('tocTestOut');
+    if(!re){out.textContent='';return}
+    const hits=testArea.value.split('\n').map(s=>s.trim()).filter(s=>re.test(s));
+    out.textContent='命中 '+hits.length+' 行'+(hits.length?'：'+hits.slice(0,3).join(' / '):'');
+  };
+}
+/* 真正执行重新分章:ruleId + custom 正则 */
+function doResplit(ruleId,custom){
+  const b=curBook();if(!b)return;
+  // 收集旧段落 -> 译文/标记映射
+  const oldMap={};
+  b.chapters.forEach(c=>c.paras.forEach((p,i)=>{
+    const k=p.trim();
+    if(!oldMap[k])oldMap[k]={trans:c.trans[i],mark:(c.marks||[]).includes(i),bm:(c.bookmarks||[]).includes(i)};
+  }));
+  const text=b.chapters.map(c=>c.paras.join('\n')).join('\n\n');
+  b.tocRule=ruleId;
+  if(ruleId==='custom')b.tocCustom=custom;
+  const chapters=parseBook(text,S.settings.clean,b,true);
+  if(!chapters.length){toast('未解析出正文');return}
+  chapters.forEach(c=>{
+    c.marks=[];c.bookmarks=[];c.splits={};c.splitOpen=-1;
+    c.paras.forEach((p,i)=>{
+      const o=oldMap[p.trim()];
+      if(o){
+        c.trans[i]=o.trans||'';
+        if(o.mark)c.marks.push(i);
+        if(o.bm)c.bookmarks.push(i);
+      }
+    });
+  });
+  b.chapters=chapters;b.lastChapter=0;CI=0;
+  persistBooks().then(()=>{
+    $('ruleMask').classList.remove('show');$('ruleSheet').classList.remove('show');
+    renderDetail();
+    toast('已识别为 '+chapters.length+' 章'+(chapters.length<2?'（可试试换一条规则）':''));
+  });
+}
+function closeRuleSheet(){$('ruleMask').classList.remove('show');$('ruleSheet').classList.remove('show')}
+
+/* ---------- 阅读页 ---------- */
+function openChapter(idx,restoreScroll){
+  const b=curBook();if(!b||!b.chapters.length)return;
+  if(HOLD.active)releaseHold();
+  CI=Math.max(0,Math.min(b.chapters.length-1,idx));
+  b.lastChapter=CI;
+  persistBooks();
+  renderReader(restoreScroll);
+  PLUG.emit('chapterChange',{chapter:CI,book:b});
+}
+function renderReader(restoreScroll){
+  const s=S.settings,b=curBook(),c=curChapter();
+  document.documentElement.dataset.theme=s.theme;
+  document.documentElement.dataset.font=s.font;
+  document.documentElement.dataset.furi=s.furi;
+  document.documentElement.style.setProperty('--fs',s.fs+'px');
+  document.documentElement.style.setProperty('--lh',s.lh);
+  updateFuriBtn();
+  if(!b||!c){
+    reader.innerHTML='<div style="text-align:center;color:var(--sub);padding:60px 20px">请先到书架导入小说</div>';
+    showView('reader');hidePlayer();return;
+  }
+  // 章标题栏
+  $('chTitle').innerHTML=esc(chapterLabel(c,CI))+'<small>'+esc(b.name)+' · 第 '+(CI+1)+'/'+b.chapters.length+' 章</small>';
+  $('chPrev').disabled=CI<=0;
+  $('chNext').disabled=CI>=b.chapters.length-1;
+  const hasNext=CI<b.chapters.length-1;
+  $('chEndHint').textContent=hasNext?'— 本章完 —':'— 全书完 —';
+  $('chNextBig').style.display=hasNext?'inline-block':'none';
+  // 段落
+  const furiCls=furiClass();
+  c.marks=c.marks||[],c.bookmarks=c.bookmarks||[],c.splits=c.splits||{};
+  let html='';
+  for(let i=0;i<c.paras.length;i++){
+    const hasT=c.trans[i]&&c.trans[i]!=='（翻译失败，长按重试）';
+    const cls=['para'];
+    if(c.marks.includes(i))cls.push('marked');
+    if(c.bookmarks.includes(i))cls.push('bookmarked');
+    html+='<div class="'+cls.join(' ')+'" data-i="'+i+'">'+
+      '<div class="idx">'+(i+1)+'/'+c.paras.length+(c.bookmarks.includes(i)?' <span style="color:var(--weak)">🔖</span>':'')+(hasT?' <span class="tflag">译</span>':'')+'</div>'+
+      '<div class="jp '+furiCls+'">'+esc(c.paras[i])+'</div>'+
+      '<div class="zhint">🌐 松手恢复原文</div>'+
+      (c.splitOpen===i?splitPanelHTML(c,i,furiCls):'')+
+    '</div>';
+  }
+  reader.innerHTML=html;
+  if(hasNext)$('chNextBig').onclick=()=>openChapter(CI+1,true);
+  $('chPrev').onclick=()=>{if(CI>0)openChapter(CI-1,true)};
+  $('chNext').onclick=()=>{if(CI<b.chapters.length-1)openChapter(CI+1,true)};
+  showView('reader');
+  updateStatus();
+  const sc=restoreScroll?(c.scroll||0):0;
+  setTimeout(()=>window.scrollTo(0,sc),30);
+  PLUG.emit('render',b);
+}
+function updateStatus(){const b=curBook(),c=curChapter();if(b)statusEl.textContent=c?(b.name+' · 第 '+(CI+1)+'/'+b.chapters.length+' 章 · '+c.paras.length+' 段'):b.name}
+function furiClass(){const f=S.settings.furi;return (f&&f!=='off')?('furi furi-'+f):''}
+function updateFuriBtn(){
+  const b=$('btnFuri');const f=S.settings.furi;
+  b.classList.toggle('on',!!(f&&f!=='off'));
+  b.textContent=(f==='sansromaji')?'R':'あ';
+  b.title='假名注音：'+({off:'关闭',sans:'平假名',sansromaji:'罗马字',serif:'明朝体'}[f]||'关闭')+'（点击切换）';
+}
+
+/* ---------- 翻译引擎（多服务 + 可切换 + 插件可覆盖） ---------- */
+// 各引擎实现：ja -> zh-CN
+async function trGoogle(q){
+  const url='https://translate.googleapis.com/translate_a/single?client=gtx&sl=ja&tl=zh-CN&dt=t&q='+encodeURIComponent(q);
+  const r=await fetch(url,{mode:'cors'});
+  if(!r.ok)throw new Error('Google HTTP '+r.status);
+  const j=await r.json();
+  const parts=(j&&j[0])?j[0].map(x=>Array.isArray(x)?(x[0]||''):(typeof x==='string'?x:'')):[];
+  const out=parts.join('').trim();if(!out)throw new Error('Google 空译文');return out;
+}
+async function trMyMemory(q){
+  // 官方公开接口，单次 q ≤500 字节，长文本按句切分后逐段翻
+  const chunks=[];let buf='';
+  for(const ch of q){
+    if((buf+ch).length>180){chunks.push(buf);buf=''}
+    buf+=ch;
+  }
+  if(buf)chunks.push(buf);
+  const outs=[];
+  for(const part of chunks){
+    const url='https://api.mymemory.translated.net/get?q='+encodeURIComponent(part)+'&langpair=ja|zh-CN';
+    const r=await fetch(url,{mode:'cors'});
+    if(!r.ok)throw new Error('MyMemory HTTP '+r.status);
+    const j=await r.json();
+    if(Number(j.responseStatus)!==200||!j.responseData)throw new Error('MyMemory 异常');
+    outs.push(j.responseData.translatedText||'');
+  }
+  const out=outs.join('').trim();if(!out)throw new Error('MyMemory 空译文');return out;
+}
+async function trMicrosoft(q){
+  // 微软 Edge 网页翻译内部接口（免 key，CORS 开放）
+  const url='https://api-edge.cognitive.microsofttranslator.com/translate?api-version=3.0&from=ja&to=zh-Hans';
+  const r=await fetch(url,{method:'POST',mode:'cors',headers:{'Content-Type':'application/json'},body:JSON.stringify([{Text:q}])});
+  if(!r.ok)throw new Error('Microsoft HTTP '+r.status);
+  const j=await r.json();
+  const out=j&&j[0]&&j[0].translations&&j[0].translations[0]&&j[0].translations[0].text;
+  if(!out)throw new Error('Microsoft 空译文');return out;
+}
+const TRANS_ENGINES={google:{name:'Google（快）',fn:trGoogle},mymemory:{name:'MyMemory（稳·官方）',fn:trMyMemory},microsoft:{name:'Microsoft（准）',fn:trMicrosoft}};
+const ENGINE_ORDER=['google','microsoft','mymemory'];
+async function translateText(q){
+  // 插件自定义翻译器优先
+  if(typeof PLUG!=='undefined' && PLUG && typeof PLUG.translator==='function')return await PLUG.translator(q);
+  const sel=S.settings.transEngine||'auto';
+  if(sel!=='auto'){
+    const e=TRANS_ENGINES[sel];
+    if(e)return await e.fn(q);
+  }
+  // auto：按主备顺序降级
+  let lastErr;
+  for(const id of ENGINE_ORDER){
+    try{return await TRANS_ENGINES[id].fn(q)}catch(err){lastErr=err;console.warn('翻译引擎['+id+']失败，尝试下一个',err)}
+  }
+  throw lastErr||new Error('全部翻译引擎失败');
+}
+function validTrans(t){return t&&t!=='（翻译失败，长按重试）'&&t!=='（翻译失败，点重试）'}
+/* 长按覆盖：临时显示译文，不改数据 */
+async function holdTranslate(i){
+  const c=curChapter();if(!c||!c.paras[i])return;
+  const jp=reader.querySelector('.para[data-i="'+i+'"] .jp');if(!jp)return;
+  const token=++HOLD.token;
+  if(HOLD.orig==null||HOLD.i!==i)HOLD.orig=c.paras[i];
+  HOLD.i=i;
+  const cached=validTrans(c.trans[i]);
+  jp.textContent=(cached?c.trans[i]:'翻译中…');
+  jp.classList.add('overlay');
+  if(!cached)jp.classList.add('waiting');
+  if(cached){PLUG.emit('transDone',{i,text:c.trans[i],scope:'hold',cached:true});return}
+  try{
+    const t=await translateText(c.paras[i]);
+    c.trans[i]=t;await persistBooks();
+    if(token===HOLD.token&&HOLD.active){
+      jp.textContent=t;jp.classList.remove('waiting');
+      const node=reader.querySelector('.para[data-i="'+i+'"]');
+      if(node){const idx=node.querySelector('.idx');if(idx&&!idx.querySelector('.tflag'))idx.insertAdjacentHTML('beforeend',' <span class="tflag">译</span>')}
+    }
+    PLUG.emit('transDone',{i,text:t,scope:'hold',cached:false});
+  }catch(e){
+    if(token===HOLD.token&&HOLD.active){jp.textContent='翻译失败，请检查网络';jp.classList.remove('waiting')}
+    c.trans[i]='';
+  }
+}
+function releaseHold(){
+  if(HOLD.hideTimer){clearTimeout(HOLD.hideTimer);HOLD.hideTimer=null}
+  if(HOLD.i>=0){
+    const jp=reader.querySelector('.para[data-i="'+HOLD.i+'"] .jp');
+    const para=reader.querySelector('.para[data-i="'+HOLD.i+'"]');
+    if(jp&&HOLD.orig!=null){jp.textContent=HOLD.orig;jp.classList.remove('overlay','waiting')}
+    if(para)para.classList.remove('holding');
+  }
+  HOLD.token++;HOLD.active=false;HOLD.i=-1;HOLD.orig='';
+}
+// 延迟恢复：松手/滚动浏览期间译文保持覆盖，停下一段时间后自动恢复原文
+function armHoldRelease(delay){
+  if(!HOLD.active)return;
+  if(HOLD.hideTimer)clearTimeout(HOLD.hideTimer);
+  HOLD.hideTimer=setTimeout(()=>{HOLD.hideTimer=null;releaseHold()},delay||8000);
+}
+/* 菜单「翻译」：覆盖显示几秒后恢复 */
+function quickTranslate(i){
+  const c=curChapter();if(!c||!c.paras[i])return;
+  const jp=reader.querySelector('.para[data-i="'+i+'"] .jp');if(!jp)return;
+  if(validTrans(c.trans[i])){
+    jp.textContent=c.trans[i];jp.classList.add('overlay');
+    setTimeout(()=>{jp.textContent=c.paras[i];jp.classList.remove('overlay')},3000);
+    return;
+  }
+  jp.textContent='翻译中…';jp.classList.add('overlay','waiting');
+  translateText(c.paras[i]).then(async t=>{
+    c.trans[i]=t;await persistBooks();
+    jp.textContent=t;jp.classList.remove('waiting');
+    const node=reader.querySelector('.para[data-i="'+i+'"]');
+    if(node){const idx=node.querySelector('.idx');if(idx&&!idx.querySelector('.tflag'))idx.insertAdjacentHTML('beforeend',' <span class="tflag">译</span>')}
+    PLUG.emit('transDone',{i,text:t,scope:'para'});
+    setTimeout(()=>{if(jp.classList.contains('overlay')){jp.textContent=c.paras[i];jp.classList.remove('overlay')}},3000);
+  }).catch(e=>{jp.textContent='翻译失败';jp.classList.remove('waiting');setTimeout(()=>{jp.textContent=c.paras[i];jp.classList.remove('overlay')},2000)});
+}
+/* 批量翻译：本章 / 整本 */
+let transBusy=false;
+async function translateScope(scope){
+  const b=curBook();if(!b)return;
+  if(transBusy){toast('正在翻译中…');return}
+  const targets=[];
+  if(scope==='chapter'){const c=curChapter();c.paras.forEach((_,i)=>{if(!validTrans(c.trans[i]))targets.push({c,i})});}
+  else b.chapters.forEach(c=>c.paras.forEach((_,i)=>{if(!validTrans(c.trans[i]))targets.push({c,i})}));
+  if(!targets.length){toast('范围内已全部翻译');return}
+  transBusy=true;$('btnTransAll').disabled=true;$('btnTransBook').disabled=true;
+  let done=0,fail=0,cursor=0;
+  async function worker(){
+    while(cursor<targets.length){
+      const t=targets[cursor++];
+      try{t.c.trans[t.i]=await translateText(t.c.paras[t.i]);done++}catch(e){t.c.trans[t.i]='（翻译失败，长按重试）';fail++}
+      if(done%3===0||fail){try{await persistBooks()}catch(e){}}
+      statusEl.textContent='翻译中 '+done+'/'+targets.length+(fail?'（失败 '+fail+'）':'');
+    }
+  }
+  await Promise.all(Array.from({length:4},worker));
+  await persistBooks();
+  // 若当前章在范围内，重渲染以更新标记
+  if(scope==='chapter'||b.chapters.includes(curChapter()))renderReader(true);
+  transBusy=false;$('btnTransAll').disabled=false;$('btnTransBook').disabled=false;
+  toast('翻译完成 '+done+' 段'+(fail?('，失败 '+fail+' 段'):''));
+  PLUG.emit('transDone',{done,fail,total:targets.length,scope});
+}
+
+/* ---------- 朗读引擎 ---------- */
+// 长文本按句末标点分块（每块≤450字符），避免系统TTS截断
+function splitForSpeech(text){
+  const sents=String(text).match(/[^。！？!?]+[。！？!?]?/g)||[text];
+  const chunks=[];let buf='';
+  for(const s of sents){
+    if(buf&&buf.length+s.length>450){chunks.push(buf);buf=''}
+    buf+=s;
+  }
+  if(buf.trim())chunks.push(buf);
+  return chunks.length?chunks:[text];
+}
+// 逐句高亮：用 Range 给当前朗读到的文节加底线（不改原文）
+let spRange=null;
+function highlightSpeaking(para,charIdx){
+  const jp=para.querySelector('.jp');if(!jp)return;
+  const node=jp.firstChild;if(!node||node.nodeType!==3)return;
+  const text=node.textContent||'';
+  const start=Math.min(charIdx,Math.max(0,text.length-1));
+  // 找当前句末（句号/逗号），高亮一个短句片段
+  let end=start;
+  while(end<text.length&&!/[。！？!?、，,；;]/.test(text[end]))end++;
+  end=Math.min(text.length,end+1);
+  try{
+    const r=document.createRange();
+    r.setStart(node,start);r.setEnd(node,end);
+    if(spRange){try{spRange.detach&&spRange.detach()}catch(e){}}
+    spRange=r;
+    const sel=window.getSelection();sel.removeAllRanges();sel.addRange(r);
+    // 用 CSS 自定义高亮色，避免影响真实选区：加一个临时 style
+    if(!document.getElementById('tts-hl-style')){
+      const st=document.createElement('style');st.id='tts-hl-style';
+      st.textContent='.para .jp::selection{background:rgba(122,167,224,.35);color:inherit}';
+      document.head.appendChild(st);
+    }
+    // 短暂保留后清除选区，避免与用户操作冲突
+    clearTimeout(highlightSpeaking._t);
+    highlightSpeaking._t=setTimeout(()=>{try{sel.removeAllRanges()}catch(e){}},1200);
+  }catch(e){}
+}
+const TTS={
+  synth:window.speechSynthesis||null,voices:[],utter:null,
+  cur:-1,playing:false,paused:false,auto:false,rate:1,pitch:1,voiceURI:'',
+  native:null,           // Capacitor 原生 TTS 插件（Android WebView 里 speechSynthesis 不可靠）
+  _token:0,              // 朗读批次令牌，隔离过期事件
+  _evBound:false,
+  useNative(){return !!this.native},
+  init(){
+    this.auto=S.settings.ttsAuto==='on';this.rate=S.settings.ttsRate||1;
+    this.pitch=S.settings.ttsPitch||1;this.voiceURI=S.settings.ttsVoice||'';
+    // 原生环境：优先原生 TTS
+    try{
+      if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.NativeTTS){
+        this.native=Capacitor.Plugins.NativeTTS;
+        this.native.initialize().catch(()=>{});
+        if(!this._evBound){
+          this._evBound=true;
+          this.native.addListener('ttsEvent',ev=>this._onNativeEvent(ev));
+        }
+        return; // 原生路径不需要 Web 声音列表
+      }
+    }catch(e){this.native=null}
+    if(!this.synth){statusEl.textContent='当前浏览器不支持朗读';return}
+    this.loadVoices();
+    try{this.synth.onvoiceschanged=()=>this.loadVoices()}catch(e){}
+  },
+  _onNativeEvent(ev){
+    const t=(ev&&ev.type)||'';
+    if(t==='ready')return;
+    if(t==='error'){ // 当前批次才处理
+      clearSpeaking();this.playing=false;this.paused=false;this.utter=null;syncPlayer();
+      return;
+    }
+    if(t==='done'||t==='stop'){
+      if(!this.playing)return;
+      this._ci=(this._ci||0)+1;
+      this._speakNext();
+    }
+  },
+  loadVoices(){
+    if(!this.synth)return;
+    const all=this.synth.getVoices()||[];
+    this.voices=all.filter(v=>/^ja/i.test(v.lang)).concat(all.filter(v=>!/^ja/i.test(v.lang)));
+    const sel=$('ttsVoice');
+    let html='<option value="">系统默认（自动选日语）</option>';
+    this.voices.forEach(v=>{html+='<option value="'+esc(v.voiceURI)+'">'+esc(v.name)+' ['+esc(v.lang)+']</option>'});
+    sel.innerHTML=html;
+    sel.value=(this.voiceURI&&this.voices.some(v=>v.voiceURI===this.voiceURI))?this.voiceURI:'';
+  },
+  pickVoice(){
+    if(this.voiceURI){const v=this.voices.find(x=>x.voiceURI===this.voiceURI);if(v)return v}
+    return this.voices.find(v=>/^ja/i.test(v.lang))||null;
+  },
+  speak(i){
+    const c=curChapter();if(!c||!c.paras.length)return;
+    // 网页环境没有声音引擎且无原生时给提示
+    if(!this.useNative()&&!this.synth){toast('当前环境不支持朗读');return}
+    i=Math.max(0,Math.min(c.paras.length-1,i));
+    // 插件自定义朗读器优先
+    if(typeof PLUG!=='undefined'&&PLUG&&typeof PLUG.speaker==='function'){PLUG.speaker(i,c.paras[i]);return}
+    this.stopCurrent();this.cur=i;
+    const text=c.paras[i]||'';
+    // 长段落分块（>450字符），避免长文本被 TTS 截断；仍按整段高亮
+    const chunks=text.length>450?splitForSpeech(text):[text];
+    this._chunks=chunks;this._ci=0;this._token++;
+    this._paraIdx=i;this._curChapter=c;
+    selectPara(i,false);markSpeaking(i);syncPlayer();
+    this._speakNext();
+  },
+  _speakNext(){
+    const chunks=this._chunks||[],i=this._paraIdx;
+    if(this._ci>=chunks.length){
+      clearSpeaking();
+      if(this.auto&&this.cur<((this._curChapter&&this._curChapter.paras.length)||0)-1)this.speak(this.cur+1);
+      else{this.playing=false;this.paused=false;this.utter=null;syncPlayer()}
+      return;
+    }
+    const text=chunks[this._ci];
+    this.playing=true;this.paused=false;
+    if(this.useNative()){
+      const v=this.voiceURI||'';
+      this.native.speak({text,rate:this.rate,pitch:this.pitch,voice:v}).catch(()=>{
+        clearSpeaking();this.playing=false;this.paused=false;syncPlayer();
+      });
+      syncPlayer();
+      return;
+    }
+    const u=new SpeechSynthesisUtterance(text);
+    const v=this.pickVoice();
+    if(v){u.voice=v;u.lang=v.lang}else u.lang='ja-JP';
+    u.rate=this.rate;u.pitch=this.pitch;
+    u.onboundary=e=>{
+      if(S.settings.ttsHighlight!=='on')return;
+      if(this.utter!==u)return;
+      const para=reader.querySelector('.para[data-i="'+i+'"]');
+      if(para)highlightSpeaking(para,e.charIndex||0);
+    };
+    u.onend=()=>{if(this.utter!==u)return;this._ci++;this._speakNext()};
+    u.onerror=()=>{if(this.utter===u){clearSpeaking();this.playing=false;this.paused=false;this.utter=null;syncPlayer()}};
+    this.utter=u;
+    try{this.synth.speak(u)}catch(e){}
+  },
+  pause(){
+    if(!this.playing||this.paused)return;
+    if(this.useNative()){this.native.pause().catch(()=>{})}
+    else if(this.synth){try{this.synth.pause()}catch(e){}}
+    this.paused=true;syncPlayer();
+  },
+  resume(){
+    if(!this.paused)return;
+    if(this.useNative()){
+      // Android 低版本 pause=stop，resume 需从当前 chunk 重读
+      if(BuildIsLow&&this._chunks){this.native.stop().catch(()=>{});this.native.speak({text:this._chunks[this._ci]||'',rate:this.rate,pitch:this.pitch,voice:this.voiceURI||''}).catch(()=>{})}
+      else this.native.resume().catch(()=>{});
+    }
+    else if(this.synth){try{this.synth.resume()}catch(e){}}
+    this.paused=false;syncPlayer();
+  },
+  stopCurrent(){
+    if(this.useNative()){this.native.stop().catch(()=>{})}
+    else if(this.synth){try{this.synth.cancel()}catch(e){}}
+    clearSpeaking();this.utter=null;this.playing=false;this.paused=false;
+    this._token++;
+  },
+  stop(){this.stopCurrent();syncPlayer()}
+};
+// Android 版本未知时，resume 统一用“重读当前块”更稳妥（兼容 pause=stop 的低版本）
+const BuildIsLow=true;
+
+/* ---------- 手势：单击选中 / 双击朗读 / 长按覆盖 ---------- */
+const G={ax:0,ay:0,longTimer:null,longFired:false,singleTimer:null,lastT:0,lastI:-1,active:false,idx:-1,moved:false};
+reader.addEventListener('pointerdown',e=>{
+  const para=e.target.closest('.para');
+  if(!para||e.target.closest('button')||e.target.closest('.splitPanel'))return;
+  G.active=true;G.idx=+para.dataset.i;G.longFired=false;G.moved=false;G.ax=e.clientX;G.ay=e.clientY;
+  clearTimeout(G.longTimer);
+  G.longTimer=setTimeout(()=>{
+    if(!G.active||G.moved)return;
+    G.longFired=true;HOLD.active=true;clearSelTimer();
+    para.classList.add('holding');
+    holdTranslate(G.idx);
+    if(navigator.vibrate)try{navigator.vibrate(20)}catch(e){}
+  },500);
+});
+reader.addEventListener('pointermove',e=>{
+  if(!G.active||G.moved)return;
+  if(Math.abs(e.clientX-G.ax)>12||Math.abs(e.clientY-G.ay)>12){G.moved=true;clearTimeout(G.longTimer)}
+});
+function pointerEnd(){
+  if(!G.active)return;
+  G.active=false;clearTimeout(G.longTimer);
+  if(G.longFired){G.longFired=false;armHoldRelease(8000);return}   // 长按后松手：译文保持，稍后自动恢复，便于划动浏览
+  if(G.moved){armHoldRelease(8000);return}                          // 划动浏览：译文继续保持
+  const i=G.idx,now=Date.now();
+  if(now-G.lastT<320&&G.lastI===i){clearTimeout(G.singleTimer);G.lastT=0;G.lastI=-1;TTS.speak(i)}
+  else{G.lastT=now;G.lastI=i;clearTimeout(G.singleTimer);G.singleTimer=setTimeout(()=>selectPara(i,true),320)}
+}
+reader.addEventListener('pointerup',pointerEnd);
+// 滚动被浏览器接管（pointercancel）：不恢复译文，交给延迟定时器
+reader.addEventListener('pointercancel',()=>{G.active=false;clearTimeout(G.longTimer);if(G.longFired){G.longFired=false;armHoldRelease(8000)}});
+reader.addEventListener('contextmenu',e=>{if(e.target.closest('.para'))e.preventDefault()});
+// 手指移出段落松手的兜底：同样延迟恢复
+document.addEventListener('pointerup',()=>{if(HOLD.active&&!G.active)armHoldRelease(8000)});
+reader.addEventListener('click',e=>{
+  const para=e.target.closest('.para');if(!para)return;
+  const i=+para.dataset.i,c=curChapter();
+  const chip=e.target.closest('.chip2s');
+  if(chip){e.stopPropagation();translateSeg(i,+chip.dataset.k);return}
+  const sp=e.target.closest('button[data-sp]');
+  if(sp){e.stopPropagation();
+    if(sp.dataset.sp==='all')translateSegsAll(i);
+    else if(sp.dataset.sp==='restore'){
+      reader.querySelectorAll('.para[data-i="'+i+'"] .chip2s.tr').forEach(x=>x.classList.remove('tr'));
+      const btn=reader.querySelector('.para[data-i="'+i+'"] button[data-sp="restore"]');if(btn)btn.remove();
+      toast('已恢复原文');
+    }
+    else if(sp.dataset.sp==='close'){if(c){c.splitOpen=-1;persistBooks();renderReader(true)}}
+    return;
+  }
+});
+
+let selTimer=null;
+function clearSelTimer(){if(selTimer){clearTimeout(selTimer);selTimer=null}}
+function selectPara(i,showMenu){
+  clearSelTimer();
+  if(HOLD.active)releaseHold();   // 点击/朗读等明确操作时，先把长按覆盖的译文恢复原文
+  reader.querySelectorAll('.para.selected').forEach(p=>p.classList.remove('selected'));
+  const p=reader.querySelector('.para[data-i="'+i+'"]');
+  if(p)p.classList.add('selected');
+  if(!TTS.playing)TTS.cur=i;
+  showPlayer();syncPlayer();
+  if(showMenu){
+    showParaMenu(i);
+    // 单击选中仅作临时预览：一段时间内没有再次点击（双击朗读）就自动恢复，避免一直红着回不去
+    selTimer=setTimeout(()=>{
+      selTimer=null;
+      const el=reader.querySelector('.para[data-i="'+i+'"]');
+      if(el)el.classList.remove('selected');
+      hideParaMenu();
+    },2200);
+  }else hideParaMenu();
+  PLUG.emit('paraSelect',i);
+}
+function markSpeaking(i){clearSpeaking();const p=reader.querySelector('.para[data-i="'+i+'"]');if(p){p.classList.add('speaking');if(TTS.auto)p.scrollIntoView({behavior:'smooth',block:'center'})}}
+function clearSpeaking(){
+  reader.querySelectorAll('.para.speaking').forEach(p=>p.classList.remove('speaking'));
+  try{const sel=window.getSelection();if(sel&&sel.removeAllRanges)sel.removeAllRanges()}catch(e){}
+  spRange=null;
+}
+function showPlayer(){$('player').classList.add('show');requestAnimationFrame(()=>$('player').classList.add('slide'))}
+function hidePlayer(){$('player').classList.remove('slide');setTimeout(()=>$('player').classList.remove('show'),260)}
+function syncPlayer(){
+  const c=curChapter(),i=TTS.cur;
+  $('playInfo').textContent=(c&&i>=0&&i<c.paras.length)?('朗读 · 第 '+(i+1)+' 段 / '+c.paras.length):'朗读 · 未选择段落';
+  $('playStatus').textContent=!TTS.playing?'准备就绪':(TTS.paused?'已暂停':(TTS.auto?'连读中…':'朗读中…'));
+  $('playToggle').textContent=(TTS.playing&&!TTS.paused)?'⏸':'▶';
+  if(+$('playRate').value!==TTS.rate)$('playRate').value=TTS.rate;
+}
+$('playToggle').addEventListener('click',()=>{
+  const c=curChapter();if(!c)return;
+  if(!TTS.playing)TTS.speak(TTS.cur>=0?TTS.cur:0);
+  else if(TTS.paused)TTS.resume();else TTS.pause();
+});
+$('playPrev').addEventListener('click',()=>TTS.speak(Math.max(0,(TTS.cur<0?0:TTS.cur)-1)));
+$('playNext').addEventListener('click',()=>{const c=curChapter();if(c)TTS.speak(Math.min(c.paras.length-1,(TTS.cur<0?-1:TTS.cur)+1))});
+$('playStop').addEventListener('click',()=>TTS.stop());
+$('playRate').addEventListener('change',e=>{TTS.rate=+e.target.value;S.settings.ttsRate=TTS.rate;saveSettings();if(TTS.playing)TTS.speak(TTS.cur);else syncPlayer()});
+
+/* ---------- 设置 ---------- */
+function openSheet(){syncSettingsUI();renderBookmarkList();$('mask').classList.add('show');$('sheet').classList.add('show')}
+function closeSheet(){$('mask').classList.remove('show');$('sheet').classList.remove('show')}
+$('btnSettings').addEventListener('click',openSheet);
+$('btnSet2').addEventListener('click',openSheet);
+$('sheetClose').addEventListener('click',closeSheet);
+$('mask').addEventListener('click',closeSheet);
+$('hintClose').addEventListener('click',()=>{$('gestureHint').style.display='none';DB.set('hintSeen',1)});
+function syncSeg(id,v){document.querySelectorAll('#'+id+' button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
+function syncFsCtl(){
+  const v=S.settings.fs;
+  if($('fsVal'))$('fsVal').textContent=v;
+  if($('fsMinus'))$('fsMinus').disabled=v<=15;
+  if($('fsPlus'))$('fsPlus').disabled=v>=26;
+}
+function syncSettingsUI(){
+  $('setFs').value=S.settings.fs;$('setLh').value=S.settings.lh;syncFsCtl();
+  syncSeg('segTheme',S.settings.theme);syncSeg('segFont',S.settings.font);syncSeg('segFuri',S.settings.furi);syncSeg('segAuto',S.settings.ttsAuto||'off');
+  syncSeg('segTrans',S.settings.transEngine||'auto');syncSeg('segHL',S.settings.ttsHighlight||'on');syncSeg('segPos',S.settings.posColor||'on');
+  $('ttsRate').value=S.settings.ttsRate||1;$('ttsPitch').value=S.settings.ttsPitch||1;
+  if(TTS.synth){TTS.loadVoices();$('ttsVoice').value=S.settings.ttsVoice||''}
+  updateFuriBtn();
+}
+$('setFs').addEventListener('input',e=>{S.settings.fs=+e.target.value;applySettings()});
+$('setLh').addEventListener('input',e=>{S.settings.lh=+e.target.value;applySettings()});
+function stepFs(d){S.settings.fs=Math.max(15,Math.min(26,(+S.settings.fs||18)+d));$('setFs').value=S.settings.fs;applySettings()}
+$('fsMinus').addEventListener('click',()=>stepFs(-1));
+$('fsPlus').addEventListener('click',()=>stepFs(1));
+function bindSeg(id,key){document.querySelectorAll('#'+id+' button').forEach(b=>b.addEventListener('click',()=>{S.settings[key]=b.dataset.v;syncSeg(id,b.dataset.v);applySettings()}))}
+bindSeg('segTheme','theme');bindSeg('segFont','font');bindSeg('segFuri','furi');bindSeg('segAuto','ttsAuto');bindSeg('segTrans','transEngine');bindSeg('segHL','ttsHighlight');bindSeg('segPos','posColor');
+function applySettings(){
+  document.documentElement.dataset.theme=S.settings.theme;
+  document.documentElement.dataset.font=S.settings.font;
+  document.documentElement.dataset.furi=S.settings.furi;
+  document.documentElement.style.setProperty('--fs',S.settings.fs+'px');
+  document.documentElement.style.setProperty('--lh',S.settings.lh);
+  syncFsCtl();
+  const cls=furiClass();
+  reader.querySelectorAll('.para .jp:not(.overlay)').forEach(el=>{el.className='jp '+cls});
+  reader.querySelectorAll('.splitPanel .chip2s .seg').forEach(el=>{el.className='seg '+cls});
+  updateFuriBtn();syncSeg('segFuri',S.settings.furi);
+  TTS.auto=S.settings.ttsAuto==='on';syncPlayer();saveSettings();
+  // 词性着色开关变化时重绘已打开的拆句面板
+  if(VIEW==='reader'){const c=curChapter();if(c&&c.splitOpen>=0)renderReader(true)}
+  PLUG.emit('settingsChange',S.settings);
+}
+function saveSettings(){DB.set('settings',S.settings)}
+$('ttsVoice').addEventListener('change',e=>{TTS.voiceURI=e.target.value;S.settings.ttsVoice=e.target.value;saveSettings();if(TTS.playing)TTS.speak(TTS.cur)});
+$('ttsRate').addEventListener('input',e=>{TTS.rate=+e.target.value;S.settings.ttsRate=TTS.rate;saveSettings();$('playRate').value=TTS.rate});
+$('ttsPitch').addEventListener('input',e=>{TTS.pitch=+e.target.value;S.settings.ttsPitch=TTS.pitch;saveSettings()});
+$('btnTransAll').addEventListener('click',()=>translateScope('chapter'));
+$('btnTransBook').addEventListener('click',()=>translateScope('book'));
+$('btnClearTrans').addEventListener('click',async()=>{
+  const b=curBook();if(!b)return;
+  if(!confirm('清除《'+b.name+'》的所有译文缓存？'))return;
+  b.chapters.forEach(c=>{c.trans=new Array(c.paras.length).fill('');c.splits={};c.splitOpen=-1});
+  await persistBooks();renderShelf();if(VIEW==='reader')renderReader(true);closeSheet();
+});
+$('btnExport').addEventListener('click',()=>{
+  const b=curBook();if(!b)return;
+  let out=b.name+'\n\n';
+  b.chapters.forEach((c,ci)=>{
+    out+='\n===== '+chapterLabel(c,ci)+' =====\n\n';
+    for(let i=0;i<c.paras.length;i++){
+      out+='【'+(i+1)+'】\n'+c.paras[i]+'\n\n';
+      if(c.trans[i])out+='訳：'+c.trans[i]+'\n\n';
+      out+='────────\n\n';
+    }
+  });
+  const blob=new Blob([out],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=b.name+'_中日对照.txt';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+});
+$('btnReset').addEventListener('click',async()=>{
+  if(!confirm('确定清除所有书、译文和设置？此操作不可恢复。'))return;
+  await DB.del('books');await DB.del('settings');await DB.del('hintSeen');
+  S.books=[];S.cur=null;CI=0;TTS.stop();hidePlayer();goShelf();closeSheet();
+});
+
+/* ---------- 快捷按钮 ---------- */
+$('btnFuri').addEventListener('click',()=>{
+  const order=['off','sans','sansromaji','serif'];
+  S.settings.furi=order[(order.indexOf(S.settings.furi||'off')+1)%order.length];
+  applySettings();
+  toast({off:'假名注音已关闭',sans:'已开启平假名注音',sansromaji:'已开启罗马字注音',serif:'已开启明朝体假名'}[S.settings.furi]);
+});
+$('btnShelf').addEventListener('click',goShelf);
+$('btnHome').addEventListener('click',()=>{if(curBook())openChapter(CI,false);else goShelf()});
+$('btnSearch').addEventListener('click',()=>{$('searchbar').style.display='flex';$('searchInput').focus()});
+$('searchClose').addEventListener('click',()=>{$('searchbar').style.display='none';$('searchInput').value='';if(VIEW==='reader')renderReader(true)});
+let searchTimer=null;
+$('searchInput').addEventListener('input',e=>{
+  clearTimeout(searchTimer);const q=e.target.value.trim();
+  if(!q){if(VIEW==='reader')renderReader(true);return}
+  searchTimer=setTimeout(()=>{
+    const paras=reader.querySelectorAll('.para');let first=-1,c=curChapter();
+    paras.forEach((p,i)=>{
+      const jp=c?.paras[i]||'',zh=c?.trans[i]||'';
+      p.style.display=(jp.includes(q)||zh.includes(q))?'':'none';
+      if(jp.includes(q))first=i;
+    });
+    if(first>=0){paras[first].scrollIntoView({behavior:'smooth',block:'center'})}
+  },250);
+});
+
+/* ---------- 切后台自动暂停朗读 ---------- */
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&TTS.playing&&!TTS.paused){TTS.pause()}
+});
+
+/* ---------- 滚动保存 ---------- */
+let scrollTimer=null;
+window.addEventListener('scroll',()=>{
+  if(VIEW!=='reader')return;
+  hideParaMenu();clearTimeout(scrollTimer);
+  if(HOLD.active)armHoldRelease(8000);   // 划动浏览译文期间保持覆盖，停止滚动后再延时恢复
+  scrollTimer=setTimeout(()=>{saveScroll();PLUG.emit('scroll',window.scrollY)},300);
+},{passive:true});
+document.addEventListener('pointerdown',e=>{
+  if(!$('paraMenu').classList.contains('show'))return;
+  if(e.target.closest('#paraMenu')||e.target.closest('.para')||e.target.closest('.sheet')||e.target.closest('footer')||e.target.closest('header'))return;
+  hideParaMenu();
+});
+
+/* ---------- 形态素分析（Kuromoji）+ 长难句拆分 ---------- */
+/* MORPH：统一分词入口。Kuromoji 精确分词+词性；加载失败/文件协议下用 Intl.Segmenter 降级 */
+/* APK 打包坑：aapt 会把 assets 里 .gz 结尾的文件自动 gunzip 成 .dat，导致 Kuromoji 请求 .dat.gz 时 404。
+   解决：词典文件改存为 .dat.gzx（aapt 不碰），这里把 Kuromoji 发出的 .dat.gz 请求改写为 .dat.gzx。
+   纯 HTTP/浏览器环境若没有 .gzx 文件，回退请求原始 .dat.gz（见 MORPH.init 的 fallback）。*/
+(function patchDictXHR(){
+  if(typeof XMLHttpRequest==='undefined')return;
+  const rawOpen=XMLHttpRequest.prototype.open;
+  XMLHttpRequest.prototype.open=function(m,u){
+    if(typeof u==='string'&&/\.dat\.gz(\?|$)/.test(u))u=u.replace(/\.dat\.gz(\?|$)/,'.dat.gzx$1');
+    return rawOpen.apply(this,arguments.length>1?[m,u].concat(Array.prototype.slice.call(arguments,2)):[m,u]);
+  };
+})();
+const POS_LABEL={noun:'名词',verb:'动词',adj:'形容词',adv:'副词',particle:'助词',aux:'助动词',conj:'接续词',interj:'感动词',adnom:'连体词',other:'其他'};
+const POS_KEYS=['noun','verb','adj','adv','particle','aux','conj','interj','adnom','other'];
+let MORPH_GEN=0; // 分词引擎代数：词典就绪后 +1，用于让旧缓存失效重算
+const MORPH=(()=>{
+  let tk=null,state='loading';
+  const PARTICLE_SET=new Set(['は','が','を','に','で','と','へ','も','の','や','か','ね','よ','ぞ','な','から','まで','より','ので','のに','けど','けれど','ながら','ても','では','には','とは','へ']);
+  function posKey(p){
+    if(/^名詞/.test(p))return 'noun';
+    if(/^動詞/.test(p))return 'verb';
+    if(/^形容詞/.test(p))return 'adj';
+    if(/^副詞/.test(p))return 'adv';
+    if(/^助詞/.test(p))return 'particle';
+    if(/^助動詞/.test(p))return 'aux';
+    if(/^接続詞/.test(p))return 'conj';
+    if(/^感動詞/.test(p))return 'interj';
+    if(/^連体詞/.test(p))return 'adnom';
+    return 'other';
+  }
+  function init(){
+    return new Promise(res=>{
+      // file:// 下 XHR 读本地词典会被 CORS 拦截，直接降级（测试环境）
+      if(location.protocol==='file:'||typeof window.kuromoji==='undefined'){state='fallback';return res(false)}
+      try{
+        window.kuromoji.builder({dicPath:'kuromoji/dict/'}).build((err,t)=>{
+          if(err||!t){state='fallback';return res(false)}
+          tk=t;state='ready';res(true);
+        });
+      }catch(e){state='fallback';res(false)}
+    });
+  }
+  // 轻量词性推断（仅降级时用）：助词精确，词尾粗略
+  function lightPos(s){
+    if(PARTICLE_SET.has(s))return 'particle';
+    if(/(です|ます|でした|ません|ました|だ|た|ない|れる|られる|せる|させる|たい|よう|そう)$/.test(s))return 'aux';
+    if(/い$/.test(s)&&/^[\u3040-\u309f]/.test(s))return 'adj';
+    if(/[うくぐすつぬぶむる]$/.test(s)&&/^[\u3040-\u309f]/.test(s))return 'verb';
+    return 'noun';
+  }
+  // 同步分词：返回 [{s,p,a}]；a=是否附着词（助词/助动词/非自立/标点）
+  function tokens(text){
+    const s=String(text||'');if(!s)return [];
+    if(tk){
+      try{
+        return tk.tokenize(s).map(t=>{
+          const p=posKey(t.pos||'');
+          const d=t.pos_detail_1||'';
+          const a=(p==='particle'||p==='aux'||p==='other'||/非自立/.test(d)||(/^名詞/.test(t.pos||'')&&/副詞可能/.test(d)));
+          return {s:t.surface_form,p,a};
+        });
+      }catch(e){}
+    }
+    let raw;
+    try{raw=[...new Intl.Segmenter('ja',{granularity:'word'}).segment(s)].map(x=>({s:x.segment,w:x.isWordLike}))}
+    catch(e){raw=Array.from(s).map(ch=>({s:ch,w:true}))}
+    return raw.filter(x=>x.s).map(x=>{
+      const p=x.w?lightPos(x.s):'other';
+      return {s:x.s,p,a:(p==='particle'||p==='aux'||p==='other'||!x.w)};
+    });
+  }
+  return {init,tokens,get state(){return state}};
+})();
+const IS_BREAK_PUNCT=s=>/[、，。！？；：]/.test(s);
+// 按词边界分「文节」：实词起新片段，助词/助动词/非自立词附着于前，标点断句。绝不在词中间切。
+function splitSentence(text){
+  const toks=MORPH.tokens(text);if(!toks.length)return [];
+  const out=[];let buf=[];
+  const content=t=>!t.a&&POS_KEYS.indexOf(t.p)>=0&&t.p!=='other';
+  const hasContent=()=>buf.some(content);
+  const flush=()=>{const t=buf.map(x=>x.s).join('');if(t.trim())out.push({t,toks:buf.slice()});buf=[]};
+  for(const tk of toks){
+    if(!tk.s)continue;
+    if(IS_BREAK_PUNCT(tk.s)){buf.push(tk);flush();continue}
+    if(content(tk)&&hasContent())flush();
+    buf.push(tk);
+  }
+  flush();
+  return out;
+}
+function isMainPart(seg){
+  const t=String(seg&&seg.t||seg||'');
+  return /(が|を|と)$/.test(t)||/(ます|です|でした|ている|ています|ました|ません|ない|た|だ|である)$/.test(t.replace(/[、。，。！？]$/,''))||/(ます|です|でした)$/.test(t);
+}
+function getSplit(c,i){
+  c.splits=c.splits||{};
+  const sp=c.splits[i];
+  // 引擎升级后强制重算（保留已有译文：按片段文本匹配）
+  if(!sp||sp.gen!==MORPH_GEN){
+    const fresh=splitSentence(c.paras[i]).map(o=>({t:o.t,tr:'',toks:o.toks}));
+    if(sp&&sp.segs){
+      const old=sp.segs;
+      fresh.forEach(sg=>{
+        const hit=old.find(o=>o.t===sg.t)||old.find(o=>o.t&&sg.t&&(o.t.indexOf(sg.t)>=0||sg.t.indexOf(o.t)>=0));
+        if(hit&&validTrans(hit.tr))sg.tr=hit.tr;
+      });
+    }
+    c.splits[i]={gen:MORPH_GEN,segs:fresh};
+  }
+  return c.splits[i];
+}
+function segWordsHTML(sg,furiCls){
+  const on=(S.settings.posColor||'on')==='on';
+  if(!on||!sg.toks||!sg.toks.length)return esc(sg.t);
+  return sg.toks.map(tk=>'<span class="posw pos-'+tk.p+'">'+esc(tk.s)+'</span>').join('');
+}
+function posLegendHTML(){
+  if((S.settings.posColor||'on')!=='on')return '';
+  return '<div class="posLegend">'+POS_KEYS.map(k=>
+    '<span class="lg"><i class="dot" style="background:var(--pos-'+k+')"></i>'+POS_LABEL[k]+'</span>'
+  ).join('')+'</div>';
+}
+function splitPanelHTML(c,i,furiCls){
+  const segs=getSplit(c,i).segs;
+  let flow='';
+  segs.forEach((sg,j)=>{
+    const tr=validTrans(sg.tr);
+    flow+='<span class="chip2s'+(isMainPart(sg.t)?' main':'')+(tr?' tr':'')+'" data-k="'+j+'" title="点此翻译/恢复该片段">'+
+      '<span class="seg '+furiCls+'">'+segWordsHTML(sg,furiCls)+'</span>'+
+      '<span class="ct">'+(tr?esc(sg.tr):'')+'</span>'+
+    '</span>';
+  });
+  const engine=MORPH.state==='ready'?'词性：精确':(MORPH.state==='fallback'?'词性：简版':'词性：加载中…');
+  const anyTr=segs.some(sg=>validTrans(sg.tr));
+  return '<div class="splitPanel show" data-panel="'+i+'">'+
+    '<div class="spHead"><span class="spTitle">✂️ 拆句 · '+segs.length+' 片段 <span style="font-size:10px;color:var(--sub);font-weight:400">'+engine+'</span></span>'+
+      '<span class="spBtns"><button data-sp="all">翻译全部</button>'+(anyTr?'<button data-sp="restore">恢复原文</button>':'')+'<button data-sp="close">收起</button></span></div>'+
+    '<div class="spFlow">'+flow+'</div>'+
+    posLegendHTML()+
+    '<div class="spTip">点片段＝译文覆盖原文，再点一下恢复 · <span style="background:#fff3cd;color:#333;padding:0 4px;border-radius:3px">黄色</span> ≈ 主干</div>'+
+  '</div>';
+}
+async function translateSeg(i,j){
+  const c=curChapter();if(!c)return;
+  const seg=getSplit(c,i).segs[j];if(!seg)return;
+  const chip=reader.querySelector('.para[data-i="'+i+'"] .chip2s[data-k="'+j+'"]');
+  if(validTrans(seg.tr)){if(chip)chip.classList.toggle('tr');return}
+  const clean=seg.t.replace(/[、。！？]$/,'');
+  if(chip){const ct=chip.querySelector('.ct');ct.textContent='翻译中…';ct.classList.add('waiting');chip.classList.add('tr')}
+  try{const tr=await translateText(clean);seg.tr=tr;if(chip){const ct=chip.querySelector('.ct');ct.textContent=tr;ct.classList.remove('waiting')}await persistBooks()}
+  catch(e){seg.tr='（翻译失败，点重试）';if(chip){const ct=chip.querySelector('.ct');ct.textContent='失败，点重试';ct.classList.remove('waiting')}}
+}
+async function translateSegsAll(i){
+  const c=curChapter();if(!c)return;
+  const segs=getSplit(c,i).segs;
+  const btn=reader.querySelector('.para[data-i="'+i+'"] button[data-sp="all"]');
+  if(btn)btn.disabled=true;
+  for(let j=0;j<segs.length;j++){
+    const seg=segs[j];if(validTrans(seg.tr))continue;
+    const clean=seg.t.replace(/[、。！？]$/,'');
+    try{seg.tr=await translateText(clean)}catch(e){seg.tr='（翻译失败，点重试）'}
+    const chip=reader.querySelector('.para[data-i="'+i+'"] .chip2s[data-k="'+j+'"]');
+    if(chip){const ct=chip.querySelector('.ct');ct.textContent=seg.tr;chip.classList.add('tr');ct.classList.remove('waiting')}
+    statusEl.textContent='片段翻译 '+(j+1)+'/'+segs.length;
+  }
+  await persistBooks();if(btn)btn.disabled=false;
+  // 翻译后出现「恢复原文」按钮（初次渲染时无译文故未生成）
+  const spBtns=reader.querySelector('.para[data-i="'+i+'"] .spBtns');
+  if(spBtns&&!spBtns.querySelector('[data-sp="restore"]')){
+    const rb=document.createElement('button');rb.dataset.sp='restore';rb.textContent='恢复原文';
+    const closeBtn=spBtns.querySelector('[data-sp="close"]');
+    if(closeBtn)spBtns.insertBefore(rb,closeBtn);else spBtns.appendChild(rb);
+  }
+  toast('拆句翻译完成');
+}
+function toggleSplit(i){
+  const c=curChapter();if(!c)return;
+  getSplit(c,i);c.splitOpen=(c.splitOpen===i?-1:i);
+  persistBooks();renderReader(true);
+  if(c.splitOpen===i)toast('已拆句：点片段单独翻译');
+}
+
+/* ---------- 高亮 / 书签（按章） ---------- */
+function toggleMark(i){
+  const c=curChapter();if(!c)return;
+  c.marks=c.marks||[];const k=c.marks.indexOf(i);
+  if(k>=0)c.marks.splice(k,1);else c.marks.push(i);
+  persistBooks();renderReader(true);toast(k>=0?'已取消高亮':'已高亮这段');
+  PLUG.emit('markChange',{i,on:k<0});
+}
+function toggleBookmark(i){
+  const c=curChapter();if(!c)return;
+  c.bookmarks=c.bookmarks||[];const k=c.bookmarks.indexOf(i);
+  if(k>=0)c.bookmarks.splice(k,1);else c.bookmarks.push(i);
+  persistBooks();renderReader(true);renderBookmarkList();toast(k>=0?'已移除书签':'已加入书签');
+  PLUG.emit('bookmarkChange',{i,on:k<0});
+}
+function renderBookmarkList(){
+  const b=curBook(),box=$('bmList');if(!box)return;
+  const list=[];
+  if(b)b.chapters.forEach((c,ci)=>(c.bookmarks||[]).forEach(i=>list.push({ci,i})));
+  $('bmCount').textContent=list.length?('· '+list.length):'';
+  if(!list.length){box.innerHTML='<div class="bmEmpty">还没有书签，单击段落 → 书签 添加</div>';return}
+  box.innerHTML=list.map(x=>{
+    const c=b.chapters[x.ci],txt=(c.paras[x.i]||'').replace(/\s+/g,' ').slice(0,20);
+    return '<div class="bmItem" data-ci="'+x.ci+'" data-i="'+x.i+'"><span class="bmNo">'+esc(chapterLabel(c,x.ci))+' 第'+(x.i+1)+'段</span>'+esc(txt)+'…</div>';
+  }).join('');
+}
+$('bmList').addEventListener('click',e=>{
+  const it=e.target.closest('[data-bm],[data-ci]');if(!it)return;
+  const ci=+it.dataset.ci,i=+it.dataset.i;
+  closeSheet();openChapter(ci,true);
+  setTimeout(()=>{const p=reader.querySelector('.para[data-i="'+i+'"]');if(p){p.classList.add('selected');p.scrollIntoView({behavior:'smooth',block:'center'})}},80);
+});
+
+/* ---------- 浮动工具菜单 ---------- */
+let menuIdx=-1;
+function showParaMenu(i){
+  const para=reader.querySelector('.para[data-i="'+i+'"]');if(!para)return;
+  menuIdx=i;const c=curChapter(),menu=$('paraMenu');
+  menu.querySelector('[data-act="mark"]').classList.toggle('on',!!(c&&(c.marks||[]).includes(i)));
+  menu.querySelector('[data-act="bookmark"]').classList.toggle('on',!!(c&&(c.bookmarks||[]).includes(i)));
+  menu.querySelector('[data-act="split"]').classList.toggle('on',!!(c&&c.splitOpen===i));
+  menu.classList.add('show');
+  PLUG.emit('paraMenu',{i,book:c});
+  const rect=para.getBoundingClientRect(),mh=menu.offsetHeight||52;
+  let top=rect.top-mh-6;if(top<50)top=rect.top+8;
+  let left=Math.min(window.innerWidth-menu.offsetWidth-8,Math.max(8,rect.left+8));
+  menu.style.top=top+'px';menu.style.left=left+'px';
+}
+function hideParaMenu(){$('paraMenu').classList.remove('show');menuIdx=-1}
+$('paraMenu').addEventListener('click',e=>{
+  const pb=e.target.closest('button[data-pb]');
+  const btn=e.target.closest('button[data-act]');
+  if(!pb&&!btn)return;
+  e.stopPropagation();
+  const i=menuIdx;if(i<0)return;
+  const c=curChapter();
+  if(pb){try{const fn=PLUG.buttons[+pb.dataset.pb];if(fn)fn(i,c)}catch(err){console.warn('插件按钮出错',err)}}
+  else{
+    const act=btn.dataset.act;
+    if(act==='split')toggleSplit(i);
+    else if(act==='mark')toggleMark(i);
+    else if(act==='bookmark')toggleBookmark(i);
+    else if(act==='translate')quickTranslate(i);
+    else if(act==='copy'){const t=c?.trans[i]||c?.paras[i]||'';copyText(t);flash(btn,'已复制')}
+    else if(act==='read')TTS.speak(i);
+  }
+  hideParaMenu();
+});
+function flash(el,t){const o=el.innerHTML;el.textContent=t;setTimeout(()=>el.innerHTML=o,900)}
+function copyText(t){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).catch(()=>fallback())}
+  else fallback();
+  function fallback(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove()}
+}
+
+/* ---------- 插件系统 ---------- */
+/* 插件事件白名单：插件可 on() 订阅的事件 */
+const PLUG_EVENTS=['ready','render','paraSelect','scroll','bookChange','chapterChange','viewChange',
+  'transDone','markChange','bookmarkChange','importDone','settingsChange','paraMenu'];
+const BUILTIN_PLUGINS=[
+  {id:'_words',name:'字数统计',desc:'在段落序号后显示该段字数',builtin:true,enabled:false,code:
+`api.on('render',function(){
+  document.querySelectorAll('.para[data-i]').forEach(function(p){
+    var i=+p.dataset.i, box=p.querySelector('.idx');
+    if(!box)return;
+    var n=(api.paras()[i]||'').length;
+    var s=box.querySelector('.pw');
+    if(!s){s=document.createElement('span');s.className='pw';box.appendChild(s)}
+    s.textContent=' · '+n+'字';
+  });
+});`},
+  {id:'_reading',name:'连读到尾',desc:'段落菜单加“从此朗读到结尾”',builtin:true,enabled:false,code:
+`api.addParaButton('连读到尾',function(i){api.speak(i,true);api.toast('从第 '+(i+1)+' 段连读');});`},
+  {id:'_night',name:'夜间模式键',desc:'顶部栏加一键切换深色主题',builtin:true,enabled:false,code:
+`api.addHeaderButton('🌙',function(){
+  var s=api.settings();var next=s.theme==='dark'?'light':'dark';
+  api.setSetting('theme',next);api.toast(next==='dark'?'已切换到夜间':'已切换到日间');
+});`},
+  {id:'_random',name:'随机一段',desc:'章节栏加随机跳转段落按钮',builtin:true,enabled:false,code:
+`api.addChBarButton('🎲',function(){
+  var n=api.paras().length;if(!n){api.toast('本章无段落');return}
+  var i=Math.floor(Math.random()*n);api.selectPara(i);api.toast('随机到第 '+(i+1)+' 段');
+});`},
+  {id:'_bmexport',name:'导出书签',desc:'详情页加导出全部书签为 TXT',builtin:true,enabled:false,code:
+`api.addDetailButton('🔖导出书签',function(){
+  var b=api.book();if(!b)return;var lines=[];
+  b.chapters.forEach(function(c,ci){(c.bookmarks||[]).forEach(function(i){
+    lines.push('【'+api.chapterLabel(c,ci)+' 第'+(i+1)+'段】\\n'+(c.paras[i]||''));
+  })});
+  if(!lines.length){api.toast('没有书签');return}
+  api.download(b.name+'_书签.txt',lines.join('\\n\\n'));api.toast('已导出 '+lines.length+' 条书签');
+});`},
+  {id:'_copyall',name:'复制本章译文',desc:'段落菜单加一键复制本章译文',builtin:true,enabled:false,code:
+`api.addParaButton('复制本章译文',function(){
+  var c=api.chapter();if(!c)return;
+  var txt=c.paras.map(function(p,i){return (c.trans[i]||p)}).join('\\n\\n');
+  api.copy(txt);api.toast('已复制本章 '+c.paras.length+' 段');
+});`}
+];
+/* 可挂载 UI 按钮的分组：grp -> PLUG 中的数组 + 渲染函数 */
+const PLUG_GROUPS={
+  header:{arr:'headerBtns',render:renderPlugHeaderBtns},
+  shelf:{arr:'shelfBtns',render:renderPlugShelfBtns},
+  detail:{arr:'detailBtns',render:renderPlugDetailBtns},
+  chbar:{arr:'chBarBtns',render:renderPlugChBarBtns},
+  foot:{arr:'footBtns',render:renderPlugFootBtns}
+};
+const PLUG={
+  list:[],handlers:{},buttons:[],paraBtnLabels:[],styles:[],translator:null,speaker:null,
+  headerBtns:[],shelfBtns:[],detailBtns:[],chBarBtns:[],footBtns:[],settingRows:[],
+  addStyle(id,css){let el=document.getElementById('plug-style-'+id);if(!el){el=document.createElement('style');el.id='plug-style-'+id;document.head.appendChild(el)}el.textContent=css},
+  clearStyles(){document.querySelectorAll('style[id^="plug-style-"]').forEach(e=>e.remove())},
+  emit(ev,arg){(PLUG.handlers[ev]||[]).forEach(fn=>{try{fn(arg)}catch(e){console.warn('插件事件['+ev+']出错',e)}})},
+  makeAPI(p){
+    const store=p.store||(p.store={});
+    const config=p.config||(p.config={});
+    const addBtn=(grp,label,fn)=>{
+      if(typeof label!=='string'||typeof fn!=='function')return;
+      const key=PLUG_GROUPS[grp]?.arr;if(!key)return;
+      PLUG[key].push({label,fn});setTimeout(()=>PLUG_GROUPS[grp].render(),0);
+    };
+    return {
+      /* === 事件 === */
+      on(ev,fn){if(PLUG_EVENTS.indexOf(ev)>=0&&typeof fn==='function'){(PLUG.handlers[ev]||(PLUG.handlers[ev]=[])).push(fn)}},
+      /* === 数据读取 === */
+      paras(){const c=curChapter();return c?c.paras:[]},
+      chapter(){return curChapter()},
+      book(){return curBook()},
+      books(){return S.books},
+      allBooks(){return S.books},
+      settings(){return S.settings},
+      chapterLabel(c,ci){return chapterLabel(c,ci)},
+      view(){return VIEW},
+      chapterIndex(){return CI},
+      trans(i){const c=curChapter();return c?(c.trans[i]||''):''},
+      setTrans(i,text){const c=curChapter();if(!c||i<0||i>=c.paras.length)return;c.trans[i]=String(text||'');persistBooks()},
+      /* === 数据修改 / 导航 === */
+      setPara(i,text){const c=curChapter();if(!c||i<0||i>=c.paras.length)return;c.paras[i]=String(text||'');persistBooks();if(VIEW==='reader')renderReader(true)},
+      mark(i){const c=curChapter();if(!c)return;toggleMark(i);return (c.marks||[]).includes(i)},
+      bookmark(i){const c=curChapter();if(!c)return;toggleBookmark(i);return (c.bookmarks||[]).includes(i)},
+      selectPara(i){if(VIEW!=='reader')return;selectPara(i,false)},
+      openChapter(ci){const b=curBook();if(b&&ci>=0&&ci<b.chapters.length)openChapter(ci,false)},
+      goShelf(){goShelf()},
+      openDetail(id){openDetail(id||S.cur)},
+      render(){if(VIEW==='reader')renderReader(true);else if(VIEW==='detail')renderDetail();else if(VIEW==='shelf')renderShelf()},
+      setSetting(key,val){S.settings[key]=val;applySettings();PLUG.emit('settingsChange',S.settings)},
+      /* === UI 挂载点 === */
+      addParaButton(label,fn){if(typeof label==='string'&&typeof fn==='function'){PLUG.buttons.push(fn);PLUG.paraBtnLabels.push(label);renderPlugMenuButtons()}},
+      addHeaderButton(label,fn){addBtn('header',label,fn)},
+      addShelfButton(label,fn){addBtn('shelf',label,fn)},
+      addDetailButton(label,fn){addBtn('detail',label,fn)},
+      addChBarButton(label,fn){addBtn('chbar',label,fn)},
+      addFootButton(label,fn){addBtn('foot',label,fn)},
+      addSettingRow(label,key,def){if(typeof label!=='string'||typeof key!=='string')return;
+        if(S.settings[key]===undefined)S.settings[key]=(def===undefined?'off':def);
+        PLUG.settingRows.push({label,key});setTimeout(()=>{renderPlugSettingRows();saveSettings()},0)},
+      /* === 翻译 / 朗读 === */
+      translate(t){return translateText(t)},
+      setTranslator(fn){PLUG.translator=(typeof fn==='function')?fn:null},
+      speak(i,cont){if(typeof i==='number'){if(cont){S.settings.ttsAuto='on';TTS.auto=true}showPlayer();TTS.cur=i;syncPlayer();TTS.speak(i)}},
+      setSpeaker(fn){PLUG.speaker=(typeof fn==='function')?fn:null},
+      /* === 工具 === */
+      css(c){if(typeof c==='string')PLUG.addStyle(p.id,c)},
+      toast(msg){toast(msg)},
+      copy(t){copyText(String(t||''))},
+      download(name,text){const blob=new Blob([text],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},
+      /* === 存储 === */
+      config:config,
+      saveConfig(){return DB.set('plugcfg_'+p.id,config)},
+      store:store,
+      saveStore(){return DB.set('plugstore_'+p.id,store)}
+    };
+  },
+  run(p){
+    if(!p.enabled||!p.code||!p.code.trim())return;
+    const api=PLUG.makeAPI(p);
+    try{(new Function('api',p.code))(api)}catch(e){p.err=String(e&&e.message||e);console.warn('插件['+p.name+']运行出错',e)}
+  },
+  loadAll(){
+    PLUG.handlers={};PLUG.buttons=[];PLUG.paraBtnLabels=[];PLUG.translator=null;PLUG.speaker=null;PLUG.clearStyles();
+    PLUG.headerBtns=[];PLUG.shelfBtns=[];PLUG.detailBtns=[];PLUG.chBarBtns=[];PLUG.footBtns=[];PLUG.settingRows=[];
+    PLUG.list.forEach(p=>{delete p.err;PLUG.run(p)});
+    renderPlugMenuButtons();
+    Object.keys(PLUG_GROUPS).forEach(g=>PLUG_GROUPS[g].render());
+    renderPlugSettingRows();
+  }
+};
+/* 统一的插件按钮渲染：给容器注入 data-pluggrp/data-plugk 按钮，用事件委托调用 */
+function plugBtnsHTML(grp){
+  const textGrp=(grp==='shelf'||grp==='detail');
+  return (PLUG[PLUG_GROUPS[grp].arr]||[]).map((b,k)=>
+    '<button class="'+(textGrp?'btn ghost':'iconbtn')+' plugbtn" data-pluggrp="'+grp+'" data-plugk="'+k+'" title="'+esc(b.label)+'" style="'+(textGrp?'padding:8px 12px;font-size:12.5px':'')+'">'+esc(b.label)+'</button>'
+  ).join('')
+}
+function renderPlugHeaderBtns(){let box=$('plugHeader');if(!box){const h=$('btnSettings');if(h){box=document.createElement('span');box.id='plugHeader';box.style.display='inline-flex';box.style.gap='6px';h.parentNode.insertBefore(box,h)}}if(box)box.innerHTML=plugBtnsHTML('header')}
+function renderPlugShelfBtns(){const box=$('plugShelf');if(box)box.innerHTML=plugBtnsHTML('shelf')}
+function renderPlugDetailBtns(){document.querySelectorAll('[id^="plugDetail"]').forEach(e=>e.remove());const acts=document.querySelector('#detailBody .dacts');if(acts&&PLUG.detailBtns.length){const wrap=document.createElement('div');wrap.id='plugDetailHost';wrap.className='dacts';wrap.style.marginTop='8px';wrap.innerHTML=plugBtnsHTML('detail');acts.parentNode.insertBefore(wrap,acts.nextSibling)}}
+function renderPlugChBarBtns(){const box=$('plugChBar');if(!box){const nb=$('chNext');if(nb){const s=document.createElement('span');s.id='plugChBar';s.style.display='inline-flex';s.style.gap='4px';nb.parentNode.insertBefore(s,nb)}}if(box)box.innerHTML=plugBtnsHTML('chbar')}
+function renderPlugFootBtns(){const box=$('plugFoot');if(!box){const f=document.querySelector('footer');if(f){const s=document.createElement('span');s.id='plugFoot';s.style.display='inline-flex';s.style.gap='4px';f.insertBefore(s,f.firstChild)}}if(box)box.innerHTML=plugBtnsHTML('foot')}
+function renderPlugMenuButtons(){const box=$('paraMenuPlug');if(box)box.innerHTML=PLUG.paraBtnLabels.map((lb,k)=>'<button data-pb="'+k+'"><span class="mi">🔧</span>'+esc(lb)+'</button>').join('')}
+function renderPlugSettingRows(){
+  document.querySelectorAll('[data-plugrow]').forEach(e=>e.remove());
+  const box=$('plugSettingRows');if(!box||!PLUG.settingRows.length)return;
+  box.innerHTML='<div class="setrow" style="display:block;color:var(--sub);font-size:12px">— 插件提供的设置 —</div>'+
+    PLUG.settingRows.map(r=>'<div class="setrow" data-plugrow="'+esc(r.key)+'"><span>'+esc(r.label)+'</span>'+
+      '<div class="seg" id="psg_'+esc(r.key)+'"><button data-v="off">关闭</button><button data-v="on">开启</button></div></div>').join('');
+  PLUG.settingRows.forEach(r=>{syncSeg('psg_'+r.key,S.settings[r.key]||'off');
+    document.querySelectorAll('#psg_'+r.key+' button').forEach(b=>b.onclick=()=>{S.settings[r.key]=b.dataset.v;syncSeg('psg_'+r.key,b.dataset.v);saveSettings();PLUG.emit('settingsChange',S.settings)})});
+}
+/* 全局委托：所有插件挂载按钮点击 */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-pluggrp]');if(!b)return;
+  e.stopPropagation();
+  const grp=b.dataset.pluggrp,k=+b.dataset.plugk;
+  const key=PLUG_GROUPS[grp]?.arr,fn=key&&PLUG[key][k]?.fn;
+  if(typeof fn==='function'){try{fn()}catch(err){console.warn('插件按钮出错',err);toast('插件按钮出错')}}
+});
+/* 插件列表持久化（含 config） */
+async function persistPlugins(){await DB.set('plugins',PLUG.list.map(p=>({id:p.id,name:p.name,desc:p.desc,code:p.code,builtin:p.builtin,enabled:p.enabled,config:p.config||{}})))}
+function renderPlugList(){
+  const box=$('plugList');if(!box)return;
+  if(!PLUG.list.length){box.innerHTML='<div class="bmEmpty">还没有插件，点下方新建</div>';return}
+  box.innerHTML=PLUG.list.map((p,k)=>{
+    const editing=plugEditing===k;
+    let h='<div class="plug-item'+(p.enabled?'':' off')+'">'+
+      '<div class="plug-top"><div class="plug-ico">'+(p.builtin?'🧩':'📜')+'</div>'+
+      '<div class="plug-meta"><div class="plug-name">'+esc(p.name)+(p.builtin?'<span class="plug-badge">内置</span>':'')+'</div>'+
+      '<div class="plug-desc">'+esc(p.desc||'')+'</div></div>'+
+      '<div class="plug-btns">'+
+      '<button data-pa="up" data-k="'+k+'" class="upd" title="上移" '+(k===0?'disabled':'')+'>↑</button>'+
+      '<button data-pa="down" data-k="'+k+'" class="upd" title="下移" '+(k===PLUG.list.length-1?'disabled':'')+'>↓</button>'+
+      '<button data-pa="toggle" data-k="'+k+'" class="'+(p.enabled?'on':'')+'">'+(p.enabled?'启用':'停用')+'</button>'+
+      '<button data-pa="edit" data-k="'+k+'">✎</button>'+
+      (p.builtin?'':'<button data-pa="del" data-k="'+k+'">🗑</button>')+'</div></div>';
+    if(p.err)h+='<div class="plug-err">⚠ 运行错误：'+esc(p.err)+'</div>';
+    if(editing){
+      const cfg=JSON.stringify(p.config||{});
+      h+='<input class="plug-fname" data-k="'+k+'" value="'+esc(p.name)+'" placeholder="插件名称" style="width:100%;margin-top:9px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);padding:8px;font-size:13px">'+
+         '<input class="plug-fdesc" data-k="'+k+'" value="'+esc(p.desc||'')+'" placeholder="一句话说明" style="width:100%;margin-top:6px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);padding:8px;font-size:13px">'+
+         '<textarea class="plug-code" data-k="'+k+'" placeholder="JavaScript 代码，通过 api 调用宿主能力">'+esc(p.code||'')+'</textarea>'+
+         '<input class="plug-fcfg" data-k="'+k+'" value="'+esc(cfg)+'" placeholder="配置 JSON（可选），代码里用 api.config 读取" style="width:100%;margin-top:6px;border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--fg);padding:8px;font-size:12px;font-family:ui-monospace,monospace">'+
+         '<div class="plug-actions"><button class="btn ghost" data-pa="cancel">取消</button><button class="btn primary" data-pa="save" data-k="'+k+'">保存并运行</button></div>';
+    }
+    return h+'</div>';
+  }).join('');
+}
+let plugEditing=-1;
+function openPlugSheet(){renderPlugList();$('plugMask').classList.add('show');$('plugSheet').classList.add('show')}
+function closePlugSheet(){$('plugMask').classList.remove('show');$('plugSheet').classList.remove('show');plugEditing=-1}
+$('btnPlugins').addEventListener('click',()=>{closeSheet();openPlugSheet()});
+$('plugClose').addEventListener('click',closePlugSheet);
+$('plugMask').addEventListener('click',closePlugSheet);
+/* 使用说明 */
+function openHelpSheet(){closeSheet();$('helpMask').classList.add('show');$('helpSheet').classList.add('show')}
+function closeHelpSheet(){$('helpMask').classList.remove('show');$('helpSheet').classList.remove('show')}
+$('btnHelp').addEventListener('click',openHelpSheet);
+$('helpClose').addEventListener('click',closeHelpSheet);
+$('helpMask').addEventListener('click',closeHelpSheet);
+$('ruleClose').addEventListener('click',closeRuleSheet);
+$('ruleMask').addEventListener('click',closeRuleSheet);
+$('plugAdd').addEventListener('click',async()=>{
+  const p={id:'u'+Date.now(),name:'我的插件',desc:'自定义插件',builtin:false,enabled:true,
+    code:"// 示例：给每个段落菜单加一个按钮\napi.addParaButton('提示',function(i){\n  api.toast('这是第 '+(i+1)+' 段');\n});"};
+  PLUG.list.push(p);plugEditing=PLUG.list.length-1;await persistPlugins();renderPlugList();
+});
+$('plugList').addEventListener('click',async e=>{
+  const btn=e.target.closest('button[data-pa]');if(!btn)return;
+  const act=btn.dataset.pa,k=+btn.dataset.k,p=PLUG.list[k];
+  if(act==='cancel'){plugEditing=-1;renderPlugList();return}
+  if(act==='save'){
+    const item=btn.closest('.plug-item');
+    p.name=(item.querySelector('.plug-fname')?.value||p.name).trim()||p.name;
+    p.desc=(item.querySelector('.plug-fdesc')?.value||'').trim();
+    p.code=item.querySelector('.plug-code').value;
+    const cfgRaw=(item.querySelector('.plug-fcfg')?.value||'').trim();
+    if(cfgRaw){try{p.config=JSON.parse(cfgRaw)}catch(err){toast('配置 JSON 格式有误，未保存');return}}
+    else p.config={};
+    plugEditing=-1;await persistPlugins();PLUG.loadAll();if(VIEW==='reader')renderReader(true);renderPlugList();
+    toast('插件已保存并运行');return;
+  }
+  if(!p)return;
+  if(act==='toggle'){p.enabled=!p.enabled;await persistPlugins();PLUG.loadAll();if(VIEW==='reader')renderReader(true);renderPlugList();renderShelf()}
+  else if(act==='edit'){plugEditing=k;renderPlugList();setTimeout(()=>{const t=$('plugList').querySelector('.plug-code');if(t)t.scrollIntoView({behavior:'smooth',block:'nearest'})},50)}
+  else if(act==='up'||act==='down'){
+    const j=act==='up'?k-1:k+1;
+    if(j<0||j>=PLUG.list.length)return;
+    const tmp=PLUG.list[k];PLUG.list[k]=PLUG.list[j];PLUG.list[j]=tmp;
+    await persistPlugins();PLUG.loadAll();if(VIEW==='reader')renderReader(true);renderPlugList();
+  }
+  else if(act==='del'){
+    if(!confirm('删除插件「'+p.name+'」？'))return;
+    PLUG.list.splice(k,1);await DB.del('plugstore_'+p.id);await DB.del('plugcfg_'+p.id);await persistPlugins();
+    PLUG.loadAll();if(VIEW==='reader')renderReader(true);renderPlugList();
+  }
+});
+
+/* ---------- 插件：API参考 / 模板 / 导入导出 ---------- */
+function closeApiSheet(){$('apiMask').classList.remove('show');$('apiSheet').classList.remove('show')}
+$('plugApiDoc').addEventListener('click',()=>{$('apiMask').classList.add('show');$('apiSheet').classList.add('show')});
+$('apiClose').addEventListener('click',closeApiSheet);
+$('apiMask').addEventListener('click',closeApiSheet);
+
+const PLUG_TEMPLATES=[
+  {name:'🌙 夜间模式快捷键',desc:'顶部栏加一个按钮，点击切换深色/浅色',code:
+`api.addHeaderButton('🌙',function(){
+  var s=api.settings(),next=s.theme==='dark'?'light':'dark';
+  api.setSetting('theme',next);api.toast(next==='dark'?'夜间模式':'日间模式');
+});`},
+  {name:'📊 阅读进度条',desc:'阅读页顶部显示本章已读百分比（按滚动）',code:
+`api.addSettingRow('显示阅读进度','plugProgress','on');
+api.css('.rdprog{position:fixed;left:0;top:0;height:3px;background:var(--accent);z-index:99;transition:width .1s}');
+var bar=null;
+api.on('render',function(){bar=document.getElementById('rdprog');if(!bar){bar=document.createElement('div');bar.id='rdprog';bar.className='rdprog';document.body.appendChild(bar)}setProgress()});
+api.on('scroll',function(){setProgress()});
+function setProgress(){
+  if(!bar||(api.settings().plugProgress||'off')!=='on'){if(bar)bar.style.display='none';return}
+  bar.style.display='block';
+  var h=document.documentElement.scrollHeight-window.innerHeight;
+  var p=h>0?Math.min(100,Math.round(window.scrollY/h*100)):100;
+  bar.style.width=p+'%';
+}`},
+  {name:'🎲 随机读一段',desc:'章节栏加骰子按钮，随机跳到一段',code:
+`api.addChBarButton('🎲',function(){
+  var n=api.paras().length;if(!n){api.toast('本章无段落');return}
+  var i=Math.floor(Math.random()*n);api.selectPara(i);api.toast('第 '+(i+1)+' 段');
+});`},
+  {name:'🔖 一键导出书签',desc:'详情页加按钮，导出全部书签为 TXT',code:
+`api.addDetailButton('🔖导出书签',function(){
+  var b=api.book();if(!b)return;var lines=[];
+  b.chapters.forEach(function(c,ci){(c.bookmarks||[]).forEach(function(i){
+    lines.push('【'+api.chapterLabel(c,ci)+' 第'+(i+1)+'段】\\n'+(c.paras[i]||''));
+  })});
+  if(!lines.length){api.toast('没有书签');return}
+  api.download(b.name+'_书签.txt',lines.join('\\n\\n'));api.toast('已导出 '+lines.length+' 条');
+});`},
+  {name:'📋 复制本章译文',desc:'段落菜单加按钮，复制本章全部译文',code:
+`api.addParaButton('复制本章译文',function(){
+  var c=api.chapter();if(!c)return;
+  var txt=c.paras.map(function(p,i){return c.trans[i]||p}).join('\\n\\n');
+  api.copy(txt);api.toast('已复制本章译文');
+});`},
+  {name:'🔔 段落高亮统计',desc:'顶部栏显示本章高亮段落数',code:
+`api.addHeaderButton('🔍',function(){
+  var c=api.chapter();if(!c)return;
+  api.toast('本章高亮 '+((c.marks||[]).length)+' 段 · 书签 '+((c.bookmarks||[]).length)+' 个');
+});`}
+];
+function renderTemplates(){
+  const box=$('tplList');if(!box)return;
+  box.innerHTML=PLUG_TEMPLATES.map((t,i)=>'<div class="plug-item"><div class="plug-name">'+esc(t.name)+'</div>'+
+    '<div class="plug-desc">'+esc(t.desc)+'</div><div class="plug-actions">'+
+    '<button class="btn primary" data-tpl="'+i+'" style="width:100%">使用此模板</button></div></div>').join('');
+}
+$('plugTemplates').addEventListener('click',()=>{renderTemplates();$('tplMask').classList.add('show');$('tplSheet').classList.add('show')});
+$('tplClose').addEventListener('click',()=>{$('tplMask').classList.remove('show');$('tplSheet').classList.remove('show')});
+$('tplMask').addEventListener('click',()=>{$('tplMask').classList.remove('show');$('tplSheet').classList.remove('show')});
+$('tplList').addEventListener('click',async e=>{
+  const btn=e.target.closest('[data-tpl]');if(!btn)return;
+  const t=PLUG_TEMPLATES[+btn.dataset.tpl];if(!t)return;
+  const p={id:'u'+Date.now(),name:t.name.replace(/^\S+\s*/,''),desc:t.desc,builtin:false,enabled:true,code:t.code,config:{}};
+  PLUG.list.push(p);plugEditing=PLUG.list.length-1;
+  await persistPlugins();PLUG.loadAll();renderPlugList();
+  $('tplMask').classList.remove('show');$('tplSheet').classList.remove('show');
+  toast('模板已添加，可修改后保存');
+});
+/* 导入 / 导出插件 */
+$('plugExport').addEventListener('click',()=>{
+  const data=JSON.stringify({app:'点读翻译',version:1,plugins:PLUG.list.map(p=>({name:p.name,desc:p.desc,code:p.code,builtin:p.builtin,config:p.config||{}}))},null,2);
+  const blob=new Blob([data],{type:'application/json'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='点读翻译_插件.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);toast('已导出 '+PLUG.list.length+' 个插件');
+});
+$('plugImport').addEventListener('click',()=>$('plugImportFile').click());
+$('plugImportFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;e.target.value='';
+  try{
+    const j=JSON.parse(await f.text());
+    const arr=Array.isArray(j)?j:(j.plugins||[]);
+    if(!Array.isArray(arr)||!arr.length){toast('文件里没有插件');return}
+    let added=0;
+    arr.forEach(x=>{
+      if(typeof x.code!=='string')return;
+      PLUG.list.push({id:'u'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+        name:(x.name||'导入插件').trim(),desc:x.desc||'',code:x.code,builtin:false,enabled:true,config:x.config||{}});
+      added++;
+    });
+    await persistPlugins();PLUG.loadAll();renderPlugList();
+    toast('已导入 '+added+' 个插件');
+  }catch(err){toast('导入失败：文件格式不对')}
+});
+
+/* ---------- 初始化 ---------- */
+async function init(){
+  try{await DB.open()}catch(e){}
+  const st=await DB.get('settings');if(st)S.settings={...DEF,...st};
+  const data=await DB.get('books');
+  if(data&&data.books){S.books=data.books.map(migrateBook);S.cur=data.cur;await persistBooks()}
+  TTS.init();
+  const savedPlug=await DB.get('plugins');
+  PLUG.list=Array.isArray(savedPlug)?savedPlug:BUILTIN_PLUGINS.map(p=>({...p}));
+  if(!Array.isArray(savedPlug))await persistPlugins();
+  BUILTIN_PLUGINS.forEach(bp=>{if(!PLUG.list.some(p=>p.id===bp.id))PLUG.list.push({...bp})});
+  for(const p of PLUG.list){
+    const pst=await DB.get('plugstore_'+p.id);if(pst&&typeof pst==='object')p.store=pst;
+    if(p.config===undefined){const pcfg=await DB.get('plugcfg_'+p.id);if(pcfg&&typeof pcfg==='object')p.config=pcfg}
+  }
+  if(!(await DB.get('hintSeen')))$('gestureHint').style.display='block';
+  else $('gestureHint').style.display='none';
+  syncSettingsUI();PLUG.loadAll();
+  renderShelf();showView('shelf');updateStatus();PLUG.emit('ready');
+  // 后台加载形态素词典：就绪后升级拆句精度（不阻塞首屏）
+  MORPH.init().then(ok=>{
+    if(ok){MORPH_GEN++;
+      if(VIEW==='reader'){const c=curChapter();if(c&&c.splitOpen>=0)renderReader(true)}
+    }
+  });
+}
+init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+{
+  "name": "bilingual-reader",
+  "version": "1.0.0",
+  "description": "点读翻译 - 日文小说阅读器",
+  "main": "main.js",
+  "author": { "name": "阴晴不定大哥哥", "email": "yinqing@example.com" },
+  "homepage": "https://github.com/",
+  "copyright": "Copyright © 2026 阴晴不定大哥哥",
+  "scripts": {
+    "build:win": "electron-builder --win --x64 --publish never",
+    "build:linux": "electron-builder --linux --x64 --publish never",
+    "build:mac": "electron-builder --mac --publish never",
+    "build:all": "electron-builder --win --linux --mac --publish never"
+  },
+  "build": {
+    "appId": "com.yinqing.bilingual.reader",
+    "productName": "点读翻译",
+    "copyright": "Copyright © 2026 阴晴不定大哥哥",
+    "files": [
+      "main.js",
+      "index.html",
+      "assets/**/*",
+      "fonts/**/*",
+      "kuromoji/**/*"
+    ],
+    "directories": { "output": "dist" },
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "language": "2052"
+    },
+    "mac": {
+      "target": [
+        { "target": "zip", "arch": ["x64", "arm64"] }
+      ],
+      "icon": "build/icon.icns",
+      "category": "public.app-category.education",
+      "identity": null
+    },
+    "linux": {
+      "target": [
+        { "target": "AppImage", "arch": ["x64"] },
+        { "target": "deb", "arch": ["x64"] }
+      ],
+      "icon": "build/icon512.png",
+      "category": "Education"
+    }
+  },
+  "devDependencies": {
+    "electron": "28.3.3",
+    "electron-builder": "24.13.3"
+  }
+}

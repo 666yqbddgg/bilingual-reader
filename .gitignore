@@ -1,0 +1,29 @@
+# ===== 点读翻译 · Git 忽略规则 =====
+# 说明：这里只影响「哪些文件会被 git 上传」，不会删除本地任何文件。
+
+# --- 图标 / 立绘开发过程素材（非运行必需，体积大，不上传）---
+# 运行真正需要的只有 assets/maid_q.webp，其余候选稿与源文件都忽略
+assets/icon_candidates/
+assets/icon_head.png
+assets/q版角色_透明.png
+
+# --- 依赖与构建产物 ---
+node_modules/
+dist/
+build/
+*.log
+
+# ---------- 系统临时文件 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+._*
+
+# 日志与临时
+*.log
+*.tmp
+*.swp
+
+# 编辑器 / 系统
+.vscode/
+.idea/
