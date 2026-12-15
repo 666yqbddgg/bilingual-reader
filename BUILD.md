@@ -6,7 +6,7 @@
 
 | 目录 | 内容 | 用途 |
 |---|---|---|
-| 根目录（`index.html` 等） | 网页版源码（单文件应用 + 本地服务器 + 词典/字体/立绘） | 直接用浏览器运行、上传 GitHub、部署 GitHub Pages |
+| 根目录（`index.html` 等） | 网页版源码（单文件应用 + 本地服务器 + 词典/字体/立绘） | 直接用浏览器运行，可部署到 GitHub Pages 等静态空间 |
 | `electron/` | 桌面版打包工程 | 把同一个网页应用打包成 Windows / macOS / Linux 安装包 |
 
 > 两者用的是**同一个 `index.html`**。`electron/` 内自带一份资源副本，改了根目录的 `index.html` 后，打包桌面版前先同步过去（见下文）。
@@ -27,7 +27,7 @@ kuromoji/                精确拆句引擎 + 12 个形态素词典（.dat.gzx�
 
 **运行**：装好 Node.js 后，Windows 双击 `启动-Windows.bat`；Mac/Linux 执行 `bash 启动-Mac-Linux.command`。浏览器会自动打开 `http://localhost:8080/`。
 
-**上传 GitHub**：把所有文件推送到仓库即可，`.gitignore` 已排除缓存/系统文件。仓库 Settings → Pages 可免费发布成在线网页（`.nojekyll` 确保词典文件不被处理）。
+**部署静态站点**：本目录可直接作为站点根目录发布，`.gitignore` 已排除缓存/系统文件。使用 GitHub Pages 时，在 Settings → Pages 选择 `main` 分支根目录即可（`.nojekyll` 确保词典文件不被处理）。
 
 详细功能与手势说明见 `README.md`，架构与开发约定见 `AGENTS.md`。
 

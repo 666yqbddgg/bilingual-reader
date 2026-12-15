@@ -10,6 +10,14 @@
 
 ---
 
+## 在线体验
+
+<https://666yqbddgg.github.io/bilingual-reader/>
+
+在线版依赖浏览器到翻译接口的跨域访问；若翻译失败，可在设置里切换到别的翻译引擎。所有生词 / 译文缓存只存在各自浏览器本地。
+
+---
+
 ## 功能
 
 - **书架管理**：扫描文件夹或批量选择多个 TXT，自动成为一本书；自动识别章节（第N章 / 第N話 / Chapter N 等），一章一章加载更流畅。
@@ -26,7 +34,7 @@
 
 ---
 
-## 运行方式（Windows / Mac / Linux 通用）
+## 本地运行（Windows / Mac / Linux 通用）
 
 这是一个纯静态网页，**不需要 npm install、不需要构建**。只需一个本地服务器把 `index.html` 用 `http://` 提供出去即可（直接双击 `index.html` 用 `file://` 打开也能看，但词典会因浏览器安全策略降级为简版拆句，翻译也可能受跨域限制）。
 
@@ -65,27 +73,11 @@ node serve.js 3000     # 指定端口
 
 ---
 
-## 上传到 GitHub
+## 自行部署（可选）
 
-1. 在 GitHub 新建一个仓库（建议命名 `bilingual-reader` 或 `point-read-translator`），**不要**勾选初始化 README。
-2. 在本目录打开终端，依次执行（把地址换成你自己的）：
+本仓库是纯静态站点，可托管到任意静态空间（GitHub Pages、Vercel、Netlify 等），把仓库根目录作为站点根目录发布即可。
 
-   ```bash
-   git init
-   git add .
-   git commit -m "初始提交：点读翻译阅读器"
-   git branch -M main
-   git remote add origin https://github.com/你的用户名/你的仓库名.git
-   git push -u origin main
-   ```
-
-3. `.gitignore` 已帮你排除了图标候选稿、系统文件和缓存，不会误传。
-
-### 用 GitHub Pages 免费发布成网页
-
-仓库推送后：进入仓库 **Settings → Pages**，Source 选 `Deploy from a branch`，分支选 `main`、目录选 `/ (root)`，保存。稍等片刻即可通过 `https://你的用户名.github.io/仓库名/` 在线访问。根目录的 `.nojekyll` 确保 Kuromoji 词典等文件不被 Jekyll 处理。
-
-> 在线版依赖浏览器到翻译接口的跨域访问；若翻译失败，可在设置里切换到别的翻译引擎。所有生词/译文缓存仍只存在各自浏览器本地。
+使用 GitHub Pages：进入仓库 **Settings → Pages**，Source 选 `Deploy from a branch`，分支选 `main`、目录选 `/ (root)`，保存。根目录的 `.nojekyll` 确保 Kuromoji 词典等文件不被 Jekyll 处理。
 
 ---
 
@@ -116,6 +108,12 @@ node serve.js 3000     # 指定端口
 
 ---
 
+## 桌面版打包
+
+`electron/` 目录是 Electron 28 桌面版打包工程，可输出 Windows / macOS / Linux 安装包。打包步骤、各平台产物与图标更换见 [BUILD.md](BUILD.md)。
+
+---
+
 ## 隐私
 
 - 书籍、译文、书签、高亮、设置全部保存在浏览器 IndexedDB / localStorage，不上传。
@@ -127,3 +125,9 @@ node serve.js 3000     # 指定端口
 ## 许可
 
 MIT —— 见 [LICENSE](LICENSE)。
+
+---
+
+## 给接手者
+
+架构、数据模型、插件 API 与改动约定见 [AGENTS.md](AGENTS.md)。
